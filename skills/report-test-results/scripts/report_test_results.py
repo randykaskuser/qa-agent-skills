@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Build a QA results page: one light-theme HTML file, images embedded.
 
-  python3 report_test_results.py spec.json out.html [--png]
+  python3 report_test_results.py spec.json out.html [--png] [--pdf]
 
+--pdf also writes out.pdf (A4) next to out.html, for attaching to a tracker comment when the page
+cannot be published. Needs Chrome or Chromium.
 --png also writes <id>-before-after.png (and .html) per retest ticket next to out.html, for
 pasting into a tracker comment. Needs Pillow and Chrome or Chromium (set CHROME to its path if not found).
 
@@ -10,9 +12,12 @@ Image paths are relative to spec.json. A working spec: spec.example.json next to
 
 Spec (* = required):
   title*, lead* (verdict first), eyebrow
+  run           ticket | comparison | permission | exploration: sets the legend wording
+                (ticket: passed / failed / blocked or not run). Default: comparison.
   columns*      what is compared: platforms, environments, users, layers, or ["Result"]
                 ("platforms" also works)
-  rows*         [{item*, cells*: [[cls, text], ...] one per column, source, ticket}]
+  rows*         [{item*, cells*: [[cls, text], ...] one per column, expected, source, ticket}]
+                  expected: what should happen; any row with it adds an Expected column before the cells
                   ok matches / passed      d differs from the source    x failed
                   o  odd one out, no source  b blocked, partial, not run  n observed without a source, or not applicable
                   a row with a d or x cell needs source (the mock, criterion or code it breaks)
@@ -27,7 +32,7 @@ Spec (* = required):
   open          [text]: every action or decision, each with who: dev questions, proposed standards, blocked items, test data left behind
   sections      [{heading*, text, items[], table: {columns[], rows[[...]]}}]: anything else the reader needs, before open;
                 use these instead of editing the built HTML
-  headings      {tickets, rows, retest, figures, open}: rename a section
+  headings      {tickets, rows, retest, figures, open, expected}: rename a section or the Expected column
   Once tickets are listed, every row with a d or x cell names its ticket ("DAS-530 #2").
   legend        {cls: wording}: reword a class, e.g. {"ok": "confirmed", "b": "question", "x": "anomaly"}
 
@@ -87,6 +92,7 @@ td.ok{background:var(--ok-bg)}td.d,td.x{background:var(--bad-bg)}td.o,td.b{backg
 td.ok::before,td.d::before,td.x::before,td.o::before,td.b::before{display:inline-block;margin-right:6px;font-weight:700}
 td.ok::before{content:"✓";color:var(--ok)}td.d::before{content:"≠";color:var(--bad)}td.x::before{content:"✗";color:var(--bad)}td.o::before{content:"~";color:var(--warn)}td.b::before{content:"!";color:var(--warn)}
 .src{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+td.ex{color:var(--fg);background:var(--surface)}
 td.tk{color:var(--muted);font-size:13px;white-space:nowrap}
 td.num{color:var(--muted);font-variant-numeric:tabular-nums}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
@@ -119,6 +125,11 @@ td.num{color:var(--muted);font-variant-numeric:tabular-nums}
 
 CLS = {"ok": "matches", "d": "differs from the source", "x": "failed", "o": "differs from the others, no source",
        "b": "blocked, partial or not run", "n": "observed without a source, or not applicable"}
+RUN_LEGEND = {
+    "ticket": {"ok": "passed", "x": "failed", "d": "differs from the source", "b": "blocked or not run", "n": "not applicable"},
+    "permission": {"ok": "passed", "x": "failed", "d": "differs from the matrix", "b": "blocked or not run", "n": "layer not touched"},
+    "exploration": {"ok": "confirmed", "x": "anomaly", "b": "question or not checked", "n": "observed"},
+}
 WORST = ("x", "d", "b", "o", "ok", "n")  # a row counts as its worst cell
 SW = {"ok": ("ok-bg", "ok"), "d": ("bad-bg", "bad"), "x": ("bad-bg", "bad"), "o": ("warn-bg", "warn"), "b": ("warn-bg", "warn"), "n": ("surface", "line")}
 
@@ -360,13 +371,15 @@ def build(spec, base):
     if spec.get("tickets"):
         add("tickets", h["tickets"], '<div class="grid3">' + "".join(ticket(t) for t in spec["tickets"]) + "</div>")
     used = {c[0] for r in rows for c in r["cells"]}
-    names = {**CLS, **(spec.get("legend") or {})}
+    names = {**CLS, **RUN_LEGEND.get(spec.get("run", ""), {}), **(spec.get("legend") or {})}
     legend = "".join(f'<span><i class="sw" style="background:var(--{SW[k][0]});outline:1px solid var(--{SW[k][1]})"></i>{rich(v)}</span>' for k, v in names.items() if k in used)
-    narrow = ' style="min-width:0"' if len(cols) < 3 else ""
+    narrow = ' style="min-width:0"' if len(cols) + (1 if any(r.get("expected") for r in rows) else 0) < 3 else ""
     has_tk = any(r.get("ticket") for r in rows)
-    head = "".join(f"<th>{rich(c)}</th>" for c in cols) + ("<th>Ticket</th>" if has_tk else "")
+    has_ex = any(r.get("expected") for r in rows)
+    head = (f'<th>{rich(h.get("expected", "Expected"))}</th>' if has_ex else "") + "".join(f"<th>{rich(c)}</th>" for c in cols) + ("<th>Ticket</th>" if has_tk else "")
     trs = "".join(
         f'<tr><th scope="row">{rich(r["item"])}' + (f'<span class="src">Source: {rich(r["source"])}</span>' if r.get("source") else "") + "</th>"
+        + (f'<td class="ex">{rich(r.get("expected", ""))}</td>' if has_ex else "")
         + "".join(f'<td class="{c[0]}">{rich(c[1])}</td>' for c in r["cells"])
         + (f'<td class="tk">{rich(r.get("ticket", ""))}</td>' if has_tk else "") + "</tr>" for r in rows)
     if rows:
@@ -415,9 +428,19 @@ document.addEventListener('keydown',function(e){{if(e.key==='Escape')lb.classLis
 </script>'''
 
 
+def export_pdf(out_html):
+    exe = chrome()
+    if not exe:
+        sys.exit("--pdf needs Chrome or Chromium; set CHROME to its path")
+    pdf = os.path.splitext(out_html)[0] + ".pdf"
+    subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={os.path.abspath(pdf)}",
+                    "file://" + os.path.abspath(out_html)], check=True, capture_output=True)
+    return pdf
+
+
 def main():
-    png = "--png" in sys.argv
-    args = [a for a in sys.argv[1:] if a != "--png"]
+    png, pdf = "--png" in sys.argv, "--pdf" in sys.argv
+    args = [a for a in sys.argv[1:] if a not in ("--png", "--pdf")]
     if len(args) != 2 or args[0] in ("-h", "--help"):
         print(__doc__)
         sys.exit(0 if "-h" in sys.argv or "--help" in sys.argv else 2)
@@ -432,6 +455,8 @@ def main():
     with open(sys.argv[2], "w", encoding="utf-8") as fh:
         fh.write(build(spec, base))
     print("wrote", sys.argv[2])
+    if pdf:
+        print("wrote", export_pdf(sys.argv[2]))
     if png:
         if not spec.get("retest"):
             sys.exit("--png exports retest tickets; this spec has none")

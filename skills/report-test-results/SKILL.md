@@ -13,12 +13,12 @@ One light-theme page that answers, in this order: is it good, what was judged ag
 1. Read `python3 ${CLAUDE_PLUGIN_ROOT}/skills/report-test-results/scripts/report_test_results.py --help` and `scripts/spec.example.json`. If that path does not resolve, use the `scripts` folder beside this file.
 2. Fill `spec.json` next to the screenshots, using the row for your run type:
 
-| Run | columns | one row per | figure per | table |
+| Run (`run`) | columns | one row per | figure per | table |
 |---|---|---|---|---|
-| Ticket test | `Result` | checklist item | failed item, with its repro card | test data and how it was left |
-| Platform comparison | the platforms | compared item | differing item, panels side by side | records tested |
-| Permission test | menu, route, API, after re-login | case | failed case | actors and restored state |
-| Exploration | `Observed` | behaviour, question, anomaly | anomaly | areas explored |
+| Ticket test (`ticket`) | `Observed on <env>`, and `expected` on every row | checklist item | failed item, with its repro card | test data and how it was left |
+| Platform comparison (`comparison`) | the platforms | compared item | differing item, panels side by side | records tested |
+| Permission test (`permission`) | menu, route, API, after re-login | case | failed case | actors and restored state |
+| Exploration (`exploration`) | `Observed` | behaviour, question, anomaly | anomaly | areas explored |
 | Fix retest (before/after) | `retest`: Check, Before, After | check, per ticket | — (each check carries its own crops) | — |
 
    For a fix retest, fill `retest` (one entry per ticket; `rows` may be left out):
@@ -39,7 +39,9 @@ One light-theme page that answers, in this order: is it good, what was judged ag
    - every Before says what happened before.
 
    Fix the spec or retake the screenshot, rebuild, and review again until every answer is on the page. When a shot cannot be retaken, tell the user before posting: weak proof does not change the verdict, it holds the post until a retake or the user's go-ahead. The PNGs and their comments are what you hand over; publish the page only when asked.
-6. Otherwise, open the page once. Then publish it private with the Artifact tool, or send the HTML file where there is none. On a rerun, republish to the same URL.
+6. Otherwise, open the page once, then hand it over:
+   - **Artifact tool available:** publish it private; the link goes in the tracker comment. On a rerun, republish to the same URL.
+   - **No Artifact tool:** build again with `--pdf` and attach the PDF to the tracker comment. Trackers preview a PDF inline; an HTML file has to be downloaded.
 
 ## The page contract
 
