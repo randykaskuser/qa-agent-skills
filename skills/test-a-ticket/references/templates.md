@@ -40,26 +40,14 @@ Dev ticket: <DEV-ID> (<who asked / why>). Related: <other ticket IDs + their sta
 
 ### Results comment
 
+Five bullets at most, one line each. Leave out a bullet that has nothing to say. Everything else is on the results page.
+
 ```markdown
-## Test run — <date> (<environments>)
-**Result (<N> checklist items): <p> pass · <f> fail · <b> blocked/partial/not run.**
-<one-sentence verdict>
-**Proof page:** <link>
-
-**Test data:** <records + IDs + links>. <what was changed on them>.
-
-### 🔴 Critical findings
-<only if any — with the full repro card inline>
-
-### Bugs
-1. **<title> (<severity>).** <one-line impact> — repro card below / screenshot attached
-
-### Results
-**A. <section> (<x>/<y> pass)** — <compact list of what passed, with literal observed values>
-<fails and blocked items, each with a reason and the exact command or step the user can run instead>
-
-### Not run / blocked
-<item — why — what would unblock it>
+**QA <passed | failed | blocked> on <env>, <date>: <p>/<N> checks pass.**
+- **Checked:** <the screens and surfaces, in plain words>
+- **Bugs:** <ticket links with one-line titles> | none in this change
+- **Outside this change:** <one line> — <bug ticket link>
+- **Proof:** <results page link> | <attached PDF>
 ```
 
 ### Bug repro card
