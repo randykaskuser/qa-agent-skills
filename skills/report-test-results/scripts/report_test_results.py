@@ -250,7 +250,8 @@ KIND_CSS = '''
 .lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .ba .zoom{all:unset;display:block;cursor:zoom-in;margin-top:8px;border-radius:6px}
 .ba .zoom:focus-visible{outline:3px solid var(--accent,#2155d6);outline-offset:3px}
-.ba .zoom img{margin-top:0}
+.ba .zoom img{margin-top:0;width:auto;min-width:0;max-width:100%}
+.links a{white-space:nowrap}
 .ba td.before.neutral,.ba tbody tr:hover>td.before.neutral{background:#f6f8fa}
 .ba .before.neutral .lbl{color:#59636e}.ba .before.neutral img{border-color:#8c959f}
 .seq{padding:0;overflow:hidden}
