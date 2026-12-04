@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Build a QA results page: one light-theme HTML file, images embedded.
 
-  python3 report_test_results.py spec.json out.html [--png] [--pdf]
+  python3 report_test_results.py spec.json out.html [--png] [--pdf] [--alt other-language-spec.json]
 
 --pdf also writes out.pdf (A4) next to out.html, for attaching to a tracker comment when the page
 cannot be published. Needs Chrome or Chromium.
 --png also writes <id>-before-after.png (and .html) per retest ticket next to out.html, for
 pasting into a tracker comment. Needs Pillow and Chrome or Chromium (set CHROME to its path if not found).
+
+--alt adds a second language: the same report in another language, shown behind a language switch.
+The first spec is the default; each spec's `language` ("English", "Bahasa Indonesia") labels its button.
 
 Image paths are relative to spec.json. A working spec: spec.example.json next to this script.
 
@@ -16,7 +19,11 @@ Spec (* = required):
                 (ticket: passed / failed / blocked or not run). Default: comparison.
   columns*      what is compared: platforms, environments, users, layers, or ["Result"]
                 ("platforms" also works)
-  rows*         [{item*, cells*: [[cls, text], ...] one per column, expected, source, ticket}]
+  rows*         [{item*, cells*: [[cls, text], ...] one per column, expected, source, ticket, kind, links}]
+                  kind: change (what the ticket changes) | regression (what must keep working); a ticket run needs it on every row;
+                  kind_label renames the tag (a ticket id, a translation)
+                  links: [[label, url], ...] where the reader checks it by hand, e.g. [["Dashboard", url], ["Web", url]];
+                  a ticket run needs at least one on every row
                   expected: what should happen; any row with it adds an Expected column before the cells
                   ok matches / passed      d differs from the source    x failed
                   o  odd one out, no source  b blocked, partial, not run  n observed without a source, or not applicable
@@ -26,9 +33,11 @@ Spec (* = required):
   rule          {title, items[]}: what was judged against
   tickets       [{id, title, note, url}]; url only when you know it
   figures       [{title*, why*, date* (with build or environment), image or evidence* (literal text),
-                  evidence may be text or a list of lines; subtitle, tested[] (records used), severity, steps[], expected, actual, tickets}]
+                  evidence may be text or a list of lines; subtitle, tested[] (records used), severity, steps[], expected, actual, tickets,
+                  kind, links}]
                 a failed or differing row needs at least one figure in the page
-  table         {heading, columns[], rows[[...]]}: everything that was tested
+  table         {heading, columns[], rows[[...]], links[[[label, url], ...] per row]}: everything that was tested
+  language      label of this spec's language for the --alt switch, e.g. "English"
   open          [text]: every action or decision, each with who: dev questions, proposed standards, blocked items, test data left behind
   sections      [{heading*, text, items[], table: {columns[], rows[[...]]}}]: anything else the reader needs, before open;
                 use these instead of editing the built HTML
@@ -39,7 +48,7 @@ Spec (* = required):
 Fix retest (before/after) — add retest; title, lead, columns and rows may then be left out:
   retest        [{id*, title* (one line), sub* (environment, date, viewer/event timezones when they matter),
                   comment (the one-line tracker comment that goes with the PNG),
-                  checks*: [{check*, before*, after*, before_image, after_image}]}]
+                  checks*: [{check*, before*, after*, before_image, after_image, kind, links}]}]
                 before_image: crop of the original bug-report proof (red border); after_image: crop of the retest (green border)
                 for passed retests only; a fix that still fails gets a repro card (see verify-bug-fix)
 
@@ -196,12 +205,51 @@ def check(spec, base):
         for i, r in enumerate(spec.get("rows") or [], 1):
             if any(c[0] in ("d", "x") for c in r.get("cells") or []) and not r.get("ticket"):
                 errs.append(f"row {i} ({r.get('item', '')}): tickets exist, so a d or x row names its ticket, e.g. \"ABC-12 #2\", or \"proposed\"")
+    ticket_run = spec.get("run") == "ticket"
+    items = [(f"row {i} ({r.get('item', '')})", r) for i, r in enumerate(spec.get("rows") or [], 1)]
+    items += [(f"retest check {j} ({c.get('check', '')})", c) for t in spec.get("retest") or [] for j, c in enumerate(t.get("checks") or [], 1)]
+    for name, o in items + [(f"figure {i} ({f.get('title', '')})", f) for i, f in enumerate(spec.get("figures") or [], 1)]:
+        if o.get("kind") and o["kind"] not in KINDS:
+            errs.append(f"{name}: kind is {o['kind']!r}, use change or regression")
+        for l in o.get("links") or []:
+            if len(l) != 2 or not re.match(r"https?://", str(l[1])):
+                errs.append(f"{name}: links entries are [label, http(s) url]")
+    if ticket_run:
+        for name, o in items:
+            if o.get("kind") not in KINDS:
+                errs.append(f"{name}: a ticket run says on every row and check whether it is the ticket's change or a regression: kind change|regression")
+            if not o.get("links"):
+                errs.append(f"{name}: a ticket run gives every row and check the page where the reader can check it by hand: links [[label, url]]")
     for s in spec.get("stats") or []:
         if "count" in s and s["count"] not in CLS:
             errs.append(f"stat {s.get('label')}: unknown count {s['count']}")
         elif "count" not in s and "value" not in s:
             errs.append(f"stat {s.get('label')}: needs value or count")
     return errs
+
+
+KIND_CSS = '''
+.kind{display:inline-block;font:600 11px var(--body,Inter,sans-serif);letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.kind.change{background:#e8eefc;color:#2155d6;box-shadow:inset 0 0 0 1px #b9cbf5}
+.kind.regression{background:#f4ecfd;color:#6b3fb3;box-shadow:inset 0 0 0 1px #d8c6f2}
+.links{display:block;font-weight:400;font-size:13px;margin-top:2px}
+.lang{display:flex;justify-content:flex-end;max-width:1080px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.lang div{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.lang button{font:500 13px var(--body);border:0;background:transparent;color:var(--muted);padding:5px 12px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.ba td img{cursor:zoom-in}
+'''
+KINDS = {"change": "Change", "regression": "Regression"}
+
+
+def kind_tag(o):
+    k = o.get("kind")
+    return f'<span class="kind {k}">{html.escape(o.get("kind_label") or KINDS[k])}</span>' if k in KINDS else ""
+
+
+def links_html(links):
+    return ('<span class="links">' + " · ".join(f'<a href="{html.escape(u)}" target="_blank" rel="noopener">{html.escape(l)}</a>' for l, u in links)
+            + "</span>") if links else ""
 
 
 BA_CSS = '''
@@ -270,7 +318,7 @@ def before_after(t, base):
         img = c.get(f"{side}_image")
         img = f'<img src="{b64(os.path.join(base, img))}" alt="{label.title()}: {html.escape(c["check"])}">' if img else ""
         return f'<td class="{side}"><div class="lbl">{label}</div>{rich(c[side])}{img}</td>'
-    trs = "".join(f'<tr><td class="check">{rich(c["check"])}</td>{cell("before", "BEFORE", c)}{cell("after", "AFTER ✓", c)}</tr>'
+    trs = "".join(f'<tr><td class="check">{kind_tag(c)}{rich(c["check"])}{links_html(c.get("links"))}</td>{cell("before", "BEFORE", c)}{cell("after", "AFTER ✓", c)}</tr>'
                   for c in t["checks"])
     note = f'<p class="note">Comment: {rich(t["comment"])}</p>' if t.get("comment") else ""
     return (f'<div class="ba" id="{html.escape(t["id"])}"><h1>{rich(t["id"])}: {rich(t["title"])}<span class="pass">QA passed</span></h1>'
@@ -293,7 +341,7 @@ def export_png(t, base, out_dir):
         sys.exit("--png needs Chrome or Chromium; set CHROME to its path")
     stem = os.path.join(out_dir, re.sub(r"[^\w.-]+", "-", t["id"]) + "-before-after")
     doc = (f'<!doctype html><meta charset="utf-8"><title>{html.escape(t["id"])}</title>'
-           f'<style>{BA_CSS}{PNG_CSS}</style>{before_after({**t, "comment": ""}, base)}')
+           f'<style>{KIND_CSS}{BA_CSS}{PNG_CSS}</style>{before_after({**t, "comment": ""}, base)}')
     with open(stem + ".html", "w", encoding="utf-8") as fh:
         fh.write(doc)
     subprocess.run([exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
@@ -339,8 +387,8 @@ def figure(n, f, cols, base):
     if f.get("evidence"):
         ev = f["evidence"]
         media += f'<pre>{e(chr(10).join(map(str, ev)) if isinstance(ev, list) else str(ev))}</pre>'
-    return (f'<figure class="card fig" id="fig{n}"><figcaption><span class="num">{n}</span><div><h3>{rich(f["title"])}</h3>'
-            f'<p class="muted">{rich(f.get("subtitle", ""))}</p>{chips}<p class="why">{rich(f["why"])}</p>{dl}{tk}</div></figcaption>{media}</figure>')
+    return (f'<figure class="card fig" id="fig{n}"><figcaption><span class="num">{n}</span><div><h3>{kind_tag(f)}{rich(f["title"])}</h3>'
+            f'<p class="muted">{rich(f.get("subtitle", ""))}</p>{chips}<p class="why">{rich(f["why"])}{links_html(f.get("links"))}</p>{dl}{tk}</div></figcaption>{media}</figure>')
 
 
 def ticket(t):
@@ -378,7 +426,7 @@ def build(spec, base):
     has_ex = any(r.get("expected") for r in rows)
     head = (f'<th>{rich(h.get("expected", "Expected"))}</th>' if has_ex else "") + "".join(f"<th>{rich(c)}</th>" for c in cols) + ("<th>Ticket</th>" if has_tk else "")
     trs = "".join(
-        f'<tr><th scope="row">{rich(r["item"])}' + (f'<span class="src">Source: {rich(r["source"])}</span>' if r.get("source") else "") + "</th>"
+        f'<tr><th scope="row">{kind_tag(r)}{rich(r["item"])}{links_html(r.get("links"))}' + (f'<span class="src">Source: {rich(r["source"])}</span>' if r.get("source") else "") + "</th>"
         + (f'<td class="ex">{rich(r.get("expected", ""))}</td>' if has_ex else "")
         + "".join(f'<td class="{c[0]}">{rich(c[1])}</td>' for c in r["cells"])
         + (f'<td class="tk">{rich(r.get("ticket", ""))}</td>' if has_tk else "") + "</tr>" for r in rows)
@@ -392,7 +440,9 @@ def build(spec, base):
     tb = spec.get("table")
     if tb:
         th = "".join(f"<th>{rich(c)}</th>" for c in tb["columns"])
-        body = "".join("<tr>" + "".join(f"<td>{rich(x)}</td>" for x in r) + "</tr>" for r in tb["rows"])
+        tl = tb.get("links") or []
+        body = "".join("<tr>" + "".join(f"<td>{rich(x)}{links_html(tl[n]) if k == 0 and n < len(tl) else ''}</td>" for k, x in enumerate(r)) + "</tr>"
+                       for n, r in enumerate(tb["rows"]))
         add("tested", tb["heading"], f'<div class="tbl"><table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>')
     for i, sec in enumerate(spec.get("sections") or [], 1):
         inner = f'<p class="muted">{rich(sec["text"])}</p>' if sec.get("text") else ""
@@ -412,7 +462,7 @@ def build(spec, base):
 <title>{html.escape(spec["title"])}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
-<style>body{{margin:0}}{CSS}{BA_CSS if retest else ""}</style>
+<style>body{{margin:0}}{CSS}{KIND_CSS}{BA_CSS if retest else ""}</style>
 <nav class="nav" aria-label="Sections"><div class="nav-in">{navh}</div></nav>
 <div class="wrap">
 <header class="hero" id="summary"><div><p class="eyebrow">{rich(spec.get("eyebrow", ""))}</p><h1>{rich(spec["title"])}</h1></div>
@@ -423,9 +473,29 @@ def build(spec, base):
 <script>
 (function(){{var lb=document.getElementById('lb'),im=lb.querySelector('img');
 document.querySelectorAll('.zoom').forEach(function(b){{b.addEventListener('click',function(){{im.src=b.querySelector('img').src;lb.classList.add('on');}});}});
+document.querySelectorAll('.ba td img').forEach(function(i){{i.addEventListener('click',function(){{im.src=i.src;lb.classList.add('on');}});}});
 lb.addEventListener('click',function(){{lb.classList.remove('on');}});
 document.addEventListener('keydown',function(e){{if(e.key==='Escape')lb.classList.remove('on');}});}})();
 </script>'''
+
+
+def two_languages(page, alt_page, labels, titles):
+    """Put two built pages behind one language switch; the first is the default."""
+    def body(p, prefix):
+        part = p[p.index('<nav class="nav"'):p.index('<div class="lb"')]
+        if prefix:
+            part = re.sub(r'id="([^"]+)"', lambda m: f'id="{prefix}{m.group(1)}"', part)
+            part = re.sub(r'href="#([^"]+)"', lambda m: f'href="#{prefix}{m.group(1)}"', part)
+        return part
+    head, tail = page[:page.index('<nav class="nav"')], page[page.index('<div class="lb"'):]
+    buttons = "".join(f'<button type="button" data-set="{i}" aria-pressed="{str(i == 0).lower()}">{html.escape(l)}</button>' for i, l in enumerate(labels))
+    js = ("<script>(function(){var t=" + json.dumps(titles) + ";function show(i){document.querySelectorAll('[data-lang]').forEach(function(d){d.hidden=d.getAttribute('data-lang')!==String(i);});"
+          "document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-set')===String(i)));});document.title=t[i];"
+          "try{localStorage.setItem('qa-report-lang',String(i));}catch(e){}}"
+          "document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){show(+b.getAttribute('data-set'));});});"
+          "var s=0;try{s=+(localStorage.getItem('qa-report-lang')||0);}catch(e){}show(s===1?1:0);})();</script>")
+    return (head + f'<div class="lang"><div role="group" aria-label="Language">{buttons}</div></div>'
+            + f'<div data-lang="0">{body(page, "")}</div><div data-lang="1" hidden>{body(alt_page, "l2-")}</div>' + tail + js)
 
 
 def export_pdf(out_html):
@@ -440,6 +510,11 @@ def export_pdf(out_html):
 
 def main():
     png, pdf = "--png" in sys.argv, "--pdf" in sys.argv
+    alt = None
+    if "--alt" in sys.argv:
+        i = sys.argv.index("--alt")
+        alt = sys.argv[i + 1] if i + 1 < len(sys.argv) else sys.exit("--alt needs a spec file")
+        del sys.argv[i:i + 2]
     args = [a for a in sys.argv[1:] if a not in ("--png", "--pdf")]
     if len(args) != 2 or args[0] in ("-h", "--help"):
         print(__doc__)
@@ -452,8 +527,21 @@ def main():
     errs = check(spec, base)
     if errs:
         sys.exit("spec not complete, no page written:\n  - " + "\n  - ".join(errs))
+    page = build(spec, base)
+    if alt:
+        with open(alt, encoding="utf-8") as fh:
+            spec2 = json.load(fh)
+        spec2.setdefault("columns", spec2.get("platforms"))
+        base2 = os.path.dirname(os.path.abspath(alt))
+        errs = check(spec2, base2)
+        if errs:
+            sys.exit("--alt spec not complete, no page written:\n  - " + "\n  - ".join(errs))
+        missing = [n for n, sp in (("spec", spec), ("--alt spec", spec2)) if not sp.get("language")]
+        if missing:
+            sys.exit(f"{' and '.join(missing)}: needs language, the label of its button, e.g. \"English\"")
+        page = two_languages(page, build(spec2, base2), [spec["language"], spec2["language"]], [spec["title"], spec2["title"]])
     with open(sys.argv[2], "w", encoding="utf-8") as fh:
-        fh.write(build(spec, base))
+        fh.write(page)
     print("wrote", sys.argv[2])
     if pdf:
         print("wrote", export_pdf(sys.argv[2]))

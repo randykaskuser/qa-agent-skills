@@ -63,6 +63,7 @@ Write down, in plain sentences:
 - **What changed.** The behaviours, the exact UI strings, the endpoints and payloads, the validation rules and limits.
 - **Contracts between repos.** For example: the admin writes HTML that the public app must render; an allow-list that must match in two repos; a field read from one endpoint and written to another.
 - **Risks from reading the code.** Edge cases the code handles, and ones it doesn't. Defaults like `value || undefined` that silently drop empty values. Race conditions. Error paths. What unit tests already cover, so manual effort goes elsewhere.
+- **What stays the same.** Every "other types are unchanged" or "X still works" in the ticket is a regression check: its main flow gets run, not looked at (rule 4 in `references/standard-checks.md`).
 - **What the change does not cover** but the ticket asks for — for example "render rich text on web **and in the apps**" when only web changed.
 
 Label these as risks to check, not bugs. You haven't reproduced anything yet.
@@ -83,6 +84,11 @@ Build this table. It is the heart of the plan and the direct fix for "tested the
 | Any field another tool can also edit | Legacy admin, CMS, django-admin-style backoffice | Does it show or break the new value format? | ask for the URL if unknown |
 | Anything shown in link previews | Crawler-facing raw HTML | Raw HTML fetch. **Chat and tracker link unfurls act as crawlers** — read the preview text of attached links | public domain |
 | Anything the native apps render | iOS / Android | Usually blocked. Say so and ask the user or the app team | — |
+| A flow the ticket says stays the same (approve, reject, publish on the other types) | Where that flow's result shows: public page, API, list | Run the flow on a QA record, then check the result appears or stays hidden (rule 4) | admin + public URL of the record |
+
+Mark every checklist item **change** (what the ticket changes) or **regression** (what must keep working); the results page colours them apart.
+
+A check whose data no environment can produce any more (the API refuses it, no such record exists) and that the developer's automated tests cover stays off the checklist. Say so in one line of the plan instead of carrying a blocked row.
 
 Publishing steps matter too. A record may need an explicit **publish** or **push changes** action and a visibility flag before it appears anywhere. Test hidden and visible deliberately. A publish action often affects **everyone** on that app, even in a test environment — make it an explicit item in the Phase 5 permission question, and publish only QA records.
 
@@ -129,7 +135,7 @@ Work the checklist in order. For each item:
 1. **Act on the source through the real UI**, the way a user would: click, type, save with the page's own buttons. Use the API only to set up states the UI can't create, and say when you did.
 2. **Watch the requests.** Install `scripts/browser-helpers.js` and read `window.__qa.reqs`. The request body is the evidence that "saved" really saved the right thing.
 3. **Verify on the consumer surface** from the Phase 3 map, in a second tab. Reload twice if the first load shows old data — many apps render a persisted state first.
-4. **Record the result immediately:** **pass**, **fail**, **blocked** (reason), **partial** (what was and wasn't covered), or **not run**. Include the literal observed value: message text, status code, computed style, request body. "Works" is not a result.
+4. **Record the result immediately:** **pass**, **fail**, **blocked** (reason), **partial** (what was and wasn't covered), or **not run**. Include the literal observed value: message text, status code, computed style, request body. "Works" is not a result. Also record the URL of the exact record on every surface you checked (admin page, public page): they become the report's links for checking by hand.
 5. **When something looks wrong, isolate it first:**
    - Repeat with a **control** — an empty value, another record, or the same step on a record without the new feature.
    - Change **one variable at a time** until the trigger is known.
@@ -141,7 +147,7 @@ Break long runs into tracked tasks and mark them as you go. Stop at what is genu
 
 ### Standard checks
 
-Read `references/standard-checks.md` when writing the checklist and before executing. Its three rules (clear and replace, same field on other screens, side fixes in comments) apply to every ticket. It also lists rendered-content, rich-text/XSS, edge-data, image-upload, save-flow and dirty-state checks.
+Read `references/standard-checks.md` when writing the checklist and before executing. Its four rules (clear and replace, same field on other screens, side fixes in comments, regression means running it) apply to every ticket. It also lists rendered-content, rich-text/XSS, edge-data, image-upload, save-flow and dirty-state checks.
 
 ### When behaviour is unclear
 
