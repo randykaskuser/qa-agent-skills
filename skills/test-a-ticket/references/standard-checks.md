@@ -2,13 +2,14 @@
 
 Pull in whichever apply to the change. Each list came from a real run; the notes say what it caught.
 
-## Three rules for every ticket
+## Four rules for every ticket
 
-These come before the lists below; each found a bug that the ticket's own checklist missed.
+These come before the lists below; each found a gap that the ticket's own checklist missed.
 
 1. **Clear and replace.** For every field the user can set (images, optional fields, dates, choices), also clear it and replace it, not only add a value. Save, reload, then check both the request (null or empty, not the old value; `value || undefined` silently drops it) and the screen after the reload.
 2. **Same field, other screens.** List every screen and API that writes the field the change touches, not only the one in the ticket: admin vs user view, web vs mobile, bulk vs single, old vs new editor. Each gets the set, clear and replace checks. They often share the backend but have separate frontend code, so a fix in one can leave another broken.
 3. **Side fixes in comments.** When a developer writes "also fixed X", "found along the way", "while I was there" or similar in the ticket, its comments or the MR description, X goes on the checklist with its own check, quoted. It is changed code that no ticket covers.
+4. **Regression means running it.** For everything the ticket says stays the same (other record types, other form types, the neighbouring flow), run its main flow end to end with the real buttons (approve, reject, publish, delete) and check each outcome on its consumer: what an approve or publish makes visible appears on the public page or API, and what a reject or unpublish hides stays hidden there. Seeing the same tabs and buttons as before is not a regression check. When no record is in the right state (nothing Pending), create one as QA data (Phase 6).
 
 ## Rendered content (consumer page)
 

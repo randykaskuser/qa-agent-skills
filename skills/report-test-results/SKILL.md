@@ -15,11 +15,16 @@ One light-theme page that answers, in this order: is it good, what was judged ag
 
 | Run (`run`) | columns | one row per | figure per | table |
 |---|---|---|---|---|
-| Ticket test (`ticket`) | `Observed on <env>`, and `expected` on every row | checklist item | failed item, with its repro card | test data and how it was left |
+| Ticket test (`ticket`) | `Observed on <env>`, and `expected`, `kind` and `links` on every row | checklist item | failed item, with its repro card | test data and how it was left, with `links` |
 | Platform comparison (`comparison`) | the platforms | compared item | differing item, panels side by side | records tested |
 | Permission test (`permission`) | menu, route, API, after re-login | case | failed case | actors and restored state |
 | Exploration (`exploration`) | `Observed` | behaviour, question, anomaly | anomaly | areas explored |
 | Fix retest (before/after) | `retest`: Check, Before, After | check, per ticket | — (each check carries its own crops) | — |
+
+   For a ticket test, every row and every `retest` check carries:
+   - **`kind`:** `change` for what the ticket changes, `regression` for what must keep working. The page colours them apart. `kind_label` renames the tag, e.g. the ticket id or a translation.
+   - **`links`:** where the reader checks it by hand, one per surface the check looked at: `[["Dashboard", url], ["Web", url]]`. The record's own page, not a list the reader has to search.
+   A ticket test may also fill `retest`: `change` checks with the old build's screenshot as Before, `regression` checks with the record before the action (Pending, then Published).
 
    For a fix retest, fill `retest` (one entry per ticket; `rows` may be left out):
    - **Header:** ticket id and `title` copied word for word from the tracker ticket, then the "QA passed" pill. Passed retests only; verify-bug-fix handles a fix that still fails.
@@ -30,7 +35,7 @@ One light-theme page that answers, in this order: is it good, what was judged ag
    - Crop the same region from both screenshots, only the part that changed: no full-page shots, no sidebars or personal data. Before and After render at the same width, so equal crops line up. Mark the after crop with a `GRN` box from `compare_panels.py` when the change is small.
    - `comment`: the one-line tracker comment that goes with the PNG.
 3. Crop and mark screenshots with `compare_panels.py` (same folder). No personal data or tokens in an image or in `evidence`.
-4. Build; add `--png` for a fix retest. It also writes `<id>-before-after.png` (light theme, plus its HTML) per ticket next to the page, rendered with headless Chrome. Post each PNG with its one-line `comment` on the Linear or Jira ticket. The script writes nothing until every red cell names its source and every figure has a date and proof; fix the spec, not the script.
+4. Build; add `--png` for a fix retest. When the user works in another language than the tracker, write the tracker's language first and the user's in a second spec, and build with `--alt <second spec>`: one page with a language switch, the first spec as default. Each spec needs `language` ("English"). It also writes `<id>-before-after.png` (light theme, plus its HTML) per ticket next to the page, rendered with headless Chrome. Post each PNG with its one-line `comment` on the Linear or Jira ticket. The script writes nothing until every red cell names its source and every figure has a date and proof; fix the spec, not the script.
 5. **Review before handing over, every run type.** Give a fresh subagent only the page text (or, for a fix retest, the PNG) and the ticket text, not your reasoning; with no subagent, read it yourself as the reader would. It writes down its answers to the five questions in "The page contract" below, from the page alone, and quotes every word it does not understand. Any "can't tell" or unexplained number is a fix. For a fix retest it also checks each PNG:
    - the title is the ticket's title, word for word;
    - rows are in the order the user does them;
@@ -50,7 +55,7 @@ A reader who was not there answers five questions from the page alone. Fill the 
 1. **What happened, and what do I do?** `lead`: sentence one is the verdict (ready or not, the count); sentence two is what the reader must do or decide ("approve 2 tickets, answer 2 questions", or "nothing"). Then build or environment and date.
 2. **What do the numbers count?** Each stat counts a real thing that its label names: "Bugs filed", "Need a decision", "Contests run", not table rows. Numbers that should add up do; when two rows share one bug, the stat's note says so.
 3. **Which ticket covers what?** Once tickets exist, their cards come first, and every row and figure a ticket covers names it as "TICKET #n" (n = the bug's number in that ticket; the ticket id alone when its bugs are not numbered). A row no ticket covers says why, for example "none: needs a decision".
-4. **Are the words mine?** Name rows and figures by what the user sees, in plain words. Internal codes (B1, W9, "lead 3"), record IDs and environment codenames stay off the page, or are explained once where they first appear.
-5. **What is still open?** `open` lists every action or decision, each with who: questions for developers, the proposed standard for each observed difference, checks not run, test data to clean up.
+4. **Are the words mine?** Name rows and figures by what the user sees, in plain words. Internal codes (B1, W9, "lead 3"), record IDs and environment codenames stay off the page, or are explained once where they first appear. `rule` names the criteria, not the person who asked for a check.
+5. **What is still open?** `open` lists every action or decision someone other than the tester must take, each with who: questions for developers, the proposed standard for each observed difference, checks not run. The tester's own follow-ups (cleaning up test data, moving the ticket) go in the chat reply, not on the page. With nothing left for the readers, leave `open` out.
 
-Blocked and not-run items are rows too, so the totals match the checklist. A question for developers is a `b` row, reworded with `legend` ({"b": "question or not checked"}); an item that does not exist on one platform gets an `n` cell, "Not on this platform". Anything else the reader needs goes in `sections`; never edit the built HTML, because the next build loses it.
+Blocked and not-run items are rows too, so the totals match the checklist. A check that no environment can produce and that the developer's automated tests cover is not on the checklist (test-a-ticket), so it is not on the page: no row, no section. A question for developers is a `b` row, reworded with `legend` ({"b": "question or not checked"}); an item that does not exist on one platform gets an `n` cell, "Not on this platform". Anything else the reader needs goes in `sections`; never edit the built HTML, because the next build loses it.

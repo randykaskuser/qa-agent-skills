@@ -34,6 +34,17 @@
           "ok",
           "PATCH 200, address shown on the order page"
         ]
+      ],
+      "kind": "change",
+      "links": [
+        [
+          "Dashboard",
+          "https://staging.shop.example/admin/orders/8841/address"
+        ],
+        [
+          "Web",
+          "https://staging.shop.example/orders/8841/address"
+        ]
       ]
     },
     {
@@ -45,7 +56,18 @@
         ]
       ],
       "source": "SHOP-31 AC3",
-      "ticket": "proposed"
+      "ticket": "proposed",
+      "kind": "change",
+      "links": [
+        [
+          "Dashboard",
+          "https://staging.shop.example/admin/orders/8841/discount"
+        ],
+        [
+          "Web",
+          "https://staging.shop.example/orders/8841/discount"
+        ]
+      ]
     },
     {
       "item": "Order page shows the new total",
@@ -53,6 +75,17 @@
         [
           "ok",
           "$51.25"
+        ]
+      ],
+      "kind": "regression",
+      "links": [
+        [
+          "Dashboard",
+          "https://staging.shop.example/admin/orders/8841"
+        ],
+        [
+          "Web",
+          "https://staging.shop.example/orders/8841"
         ]
       ]
     },
@@ -62,6 +95,17 @@
         [
           "b",
           "Blocked: no test build"
+        ]
+      ],
+      "kind": "change",
+      "links": [
+        [
+          "Dashboard",
+          "https://staging.shop.example/admin/orders/8841?app=ios"
+        ],
+        [
+          "Web",
+          "https://staging.shop.example/orders/8841?app=ios"
         ]
       ]
     }
@@ -78,18 +122,51 @@
           "before": "Postcode field empty",
           "before_image": "example/before-postcode.png",
           "after": "Postcode 10115 kept",
-          "after_image": "example/after-postcode.png"
+          "after_image": "example/after-postcode.png",
+          "kind": "change",
+          "links": [
+            [
+              "Dashboard",
+              "https://staging.shop.example/admin/addresses/12"
+            ],
+            [
+              "Web",
+              "https://staging.shop.example/addresses/12"
+            ]
+          ]
         },
         {
           "check": "Order page label",
           "before": "Label fell back to “Address 1”",
           "after": "Shows the saved label",
-          "after_image": "example/after-label.png"
+          "after_image": "example/after-label.png",
+          "kind": "change",
+          "links": [
+            [
+              "Dashboard",
+              "https://staging.shop.example/admin/orders/8841"
+            ],
+            [
+              "Web",
+              "https://staging.shop.example/orders/8841"
+            ]
+          ]
         },
         {
           "check": "Save with no change",
           "before": "PATCH sent postcode: null",
-          "after": "PATCH sends the stored postcode"
+          "after": "PATCH sends the stored postcode",
+          "kind": "change",
+          "links": [
+            [
+              "Dashboard",
+              "https://staging.shop.example/admin/addresses/12"
+            ],
+            [
+              "Web",
+              "https://staging.shop.example/addresses/12"
+            ]
+          ]
         }
       ]
     }
@@ -137,5 +214,6 @@
   ],
   "open": [
     "<strong>iOS total:</strong> blocked until a test build exists."
-  ]
+  ],
+  "run": "ticket"
 }
