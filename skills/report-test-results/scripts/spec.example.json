@@ -210,6 +210,45 @@
         "Payment providers other than the test card",
         "Orders with more than one discount code"
       ]
+    },
+    {
+      "heading": "How to set up this test data",
+      "collapsed": true,
+      "parts": [
+        {
+          "heading": "1. Create the order",
+          "text": "Admin › Orders › New order: <a href=\"https://staging.shop.example/admin/orders/new\">open the form</a>",
+          "table": {
+            "columns": [
+              "Field",
+              "Value"
+            ],
+            "rows": [
+              [
+                "Customer",
+                "[QA] buyer"
+              ],
+              [
+                "Discount code",
+                "SAVE10"
+              ],
+              [
+                "Delivery date",
+                "tomorrow"
+              ]
+            ]
+          },
+          "note": "Name it [QA] so it is easy to find and clean up."
+        },
+        {
+          "heading": "2. Clear the discount",
+          "steps": [
+            "Open the order",
+            "Clear the Discount field",
+            "Save and reload"
+          ]
+        }
+      ]
     }
   ],
   "open": [
