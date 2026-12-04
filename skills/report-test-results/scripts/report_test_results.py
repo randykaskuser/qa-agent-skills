@@ -39,7 +39,9 @@ Spec (* = required):
   table         {heading, columns[], rows[[...]], links[[[label, url], ...] per row]}: everything that was tested
   language      label of this spec's language for the --alt switch, e.g. "English"
   open          [text]: every action or decision, each with who: dev questions, proposed standards, blocked items, test data left behind
-  sections      [{heading*, text, items[], table: {columns[], rows[[...]]}}]: anything else the reader needs, before open;
+  sections      [{heading*, text, items[], table: {columns[], rows[[...]]}, parts, collapsed}]: anything else the reader needs, before open;
+                parts: [{heading, text, table, steps[], note}] sub-blocks with their own h3 (a how-to, a setup guide);
+                collapsed: true shows the section closed behind its heading, for reference the reader opens on demand
                 use these instead of editing the built HTML
   headings      {tickets, rows, retest, figures, open, expected}: rename a section or the Expected column
   Once tickets are listed, every row with a d or x cell names its ticket ("DAS-530 #2").
@@ -104,13 +106,13 @@ td.ok::before{content:"✓";color:var(--ok)}td.d::before{content:"≠";color:var
 td.ex{color:var(--fg);background:var(--surface)}
 td.tk{color:var(--muted);font-size:13px;white-space:nowrap}
 td.num{color:var(--muted);font-variant-numeric:tabular-nums}
-.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--muted)}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .chip{font-size:12.5px;font-weight:500;background:var(--accent-bg);color:var(--accent);padding:3px 10px;border-radius:999px}
-.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin-right:2px}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin-right:2px}
 .figs{display:grid;gap:18px}
 .fig{margin:0;padding:18px;display:grid;gap:14px}
 .fig figcaption{display:flex;gap:14px;align-items:flex-start}
@@ -157,6 +159,14 @@ def rich(text):
     return re.sub(r"&lt;a href=&quot;(https?://[^&\s]*(?:&amp;[^&\s]*)*)&quot;&gt;(.*?)&lt;/a&gt;", r'<a href="\1" target="_blank" rel="noopener">\2</a>', t)
 
 
+def plain(text):
+    """Text for alt and aria-label: tags and links dropped, entities kept as characters."""
+    if isinstance(text, (list, tuple)):
+        text = " · ".join(map(str, text))
+    t = re.sub(r"<br\s*/?>", " ", str(text))
+    return html.escape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", t)).strip(), quote=True)
+
+
 def check(spec, base):
     errs = check_retest(spec, base)
     if spec.get("retest") and not spec.get("rows"):
@@ -197,8 +207,8 @@ def check(spec, base):
     for i, sec in enumerate(spec.get("sections") or [], 1):
         if not sec.get("heading"):
             errs.append(f"section {i}: heading is missing")
-        if not (sec.get("text") or sec.get("items") or sec.get("table")):
-            errs.append(f"section {i} ({sec.get('heading', '')}): needs text, items or table")
+        if not (sec.get("text") or sec.get("items") or sec.get("table") or sec.get("parts")):
+            errs.append(f"section {i} ({sec.get('heading', '')}): needs text, items, table or parts")
         if sec.get("table"):
             errs += [f"section {i} table: {k} is missing" for k in ("columns", "rows") if not sec["table"].get(k)]
     if spec.get("tickets"):
@@ -229,15 +239,31 @@ def check(spec, base):
 
 
 KIND_CSS = '''
-.kind{display:inline-block;font:600 11px var(--body,Inter,sans-serif);letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.kind{display:inline-block;font:600 12px var(--body,Inter,sans-serif);letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:1px;white-space:nowrap}
 .kind.change{background:#e8eefc;color:#2155d6;box-shadow:inset 0 0 0 1px #b9cbf5}
 .kind.regression{background:#f4ecfd;color:#6b3fb3;box-shadow:inset 0 0 0 1px #d8c6f2}
-.links{display:block;font-weight:400;font-size:13px;margin-top:2px}
+.links{display:block;font-weight:400;font-size:14px;margin-top:2px}
+.links a{display:inline-block;padding:3px 0;min-height:24px}
 .lang{display:flex;justify-content:flex-end;max-width:1080px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .lang div{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .lang button{font:500 13px var(--body);border:0;background:transparent;color:var(--muted);padding:5px 12px;border-radius:999px;cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
-.ba td img{cursor:zoom-in}
+.ba .zoom{all:unset;display:block;cursor:zoom-in;margin-top:8px;border-radius:6px}
+.ba .zoom:focus-visible{outline:3px solid var(--accent,#2155d6);outline-offset:3px}
+.ba .zoom img{margin-top:0}
+.ba td.before.neutral,.ba tbody tr:hover>td.before.neutral{background:#f6f8fa}
+.ba .before.neutral .lbl{color:#59636e}.ba .before.neutral img{border-color:#8c959f}
+.seq{padding:0;overflow:hidden}
+.seq>summary{cursor:pointer;padding:14px 18px;font-weight:600;font-size:16px;list-style:none;display:flex;align-items:center;gap:8px;min-height:24px}
+.seq>summary::-webkit-details-marker{display:none}
+.seq>summary::before{content:"▸";color:var(--accent);transition:transform .15s}
+.seq[open]>summary::before{transform:rotate(90deg)}
+.seq>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.seq-in{display:grid;gap:12px;padding:14px 18px 18px;border-top:1px solid var(--line)}
+.seq-in h3{font-size:15px}
+@media (prefers-reduced-motion:reduce){.seq>summary::before{transition:none}}
+.lb-x{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:101;font:600 15px var(--body,sans-serif);background:#fff;color:#12161d;border:0;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.lb-x:focus-visible{outline:3px solid #fff;outline-offset:2px}
 '''
 KINDS = {"change": "Change", "regression": "Regression"}
 
@@ -254,7 +280,7 @@ def links_html(links):
 
 BA_CSS = '''
 .ba{background:#fff;font-family:-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;color:#1f2328;padding:28px;border-radius:14px}
-.ba h1{font-family:inherit;font-size:22px;line-height:1.3;font-weight:700;margin:0 0 4px;letter-spacing:0}
+.ba .ba-h{font-family:inherit;font-size:22px;line-height:1.3;font-weight:700;margin:0 0 4px;letter-spacing:0}
 .ba .sub{color:#59636e;font-size:14px;margin-bottom:18px}
 .ba .pass{display:inline-block;background:#dafbe1;color:#1a7f37;border:1px solid #aceebb;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-left:8px;vertical-align:3px}
 .ba table{width:100%;min-width:0;border-collapse:separate;border-spacing:0;border:1px solid #d1d9e0;border-radius:10px;overflow:hidden;font-size:15px}
@@ -313,15 +339,19 @@ def check_retest(spec, base):
     return errs
 
 
-def before_after(t, base):
+def before_after(t, base, level=1, lazy=False):
     def cell(side, label, c):
         img = c.get(f"{side}_image")
-        img = f'<img src="{b64(os.path.join(base, img))}" alt="{label.title()}: {html.escape(c["check"])}">' if img else ""
-        return f'<td class="{side}"><div class="lbl">{label}</div>{rich(c[side])}{img}</td>'
+        alt = f'{label.title().rstrip(" ✓")}: {plain(c["check"])}. {plain(c[side])}'
+        ld = ' loading="lazy"' if lazy else ""
+        img = (f'<button class="zoom" type="button" aria-label="Enlarge image: {alt}"><img{ld} src="{b64(os.path.join(base, img))}" alt="{alt}"></button>'
+               if img else "")
+        neutral = " neutral" if side == "before" and c.get("kind") == "regression" else ""
+        return f'<td class="{side}{neutral}"><div class="lbl">{label}</div>{rich(c[side])}{img}</td>'
     trs = "".join(f'<tr><td class="check">{kind_tag(c)}{rich(c["check"])}{links_html(c.get("links"))}</td>{cell("before", "BEFORE", c)}{cell("after", "AFTER ✓", c)}</tr>'
                   for c in t["checks"])
     note = f'<p class="note">Comment: {rich(t["comment"])}</p>' if t.get("comment") else ""
-    return (f'<div class="ba" id="{html.escape(t["id"])}"><h1>{rich(t["id"])}: {rich(t["title"])}<span class="pass">QA passed</span></h1>'
+    return (f'<div class="ba" id="{html.escape(t["id"])}"><h{level} class="ba-h">{rich(t["id"])}: {rich(t["title"])}<span class="pass">QA passed</span></h{level}>'
             f'<div class="sub">{rich(t["sub"])}</div><div class="scroll"><table><thead><tr><th>Check</th><th>Before</th><th>After</th></tr></thead>'
             f'<tbody>{trs}</tbody></table></div>{note}</div>')
 
@@ -382,8 +412,8 @@ def figure(n, f, cols, base):
     tk = f'<p class="tk">Tickets: {rich(f["tickets"])}</p>' if f.get("tickets") else ""
     media = ""
     if f.get("image"):
-        media += (f'<button class="zoom" type="button" aria-label="Enlarge image: {e(f["title"])}"><img loading="lazy" '
-                  f'src="{b64(os.path.join(base, f["image"]))}" alt="{e(" vs ".join(cols))}: {e(f["title"])}"></button>')
+        media += (f'<button class="zoom" type="button" aria-label="Enlarge image: {plain(f["title"])}"><img loading="lazy" '
+                  f'src="{b64(os.path.join(base, f["image"]))}" alt="{plain(" vs ".join(cols))}: {plain(f["title"])}"></button>')
     if f.get("evidence"):
         ev = f["evidence"]
         media += f'<pre>{e(chr(10).join(map(str, ev)) if isinstance(ev, list) else str(ev))}</pre>'
@@ -433,7 +463,7 @@ def build(spec, base):
     if rows:
         add("results", h["rows"], f'<div class="legend">{legend}</div><div class="tbl"><table{narrow}><thead><tr><th>Item</th>{head}</tr></thead><tbody>{trs}</tbody></table></div>')
     if retest:
-        add("retest", h["retest"], '<div class="figs">' + "".join(f'<div class="card">{before_after(t, base)}</div>' for t in retest) + "</div>")
+        add("retest", h["retest"], '<p class="muted">Click an image to enlarge it.</p><div class="figs">' + "".join(f'<div class="card">{before_after(t, base, 3, True)}</div>' for t in retest) + "</div>")
     if spec.get("figures"):
         add("proof", h["figures"], '<p class="muted">Click an image to enlarge it.</p><div class="figs">'
             + "".join(figure(n, f, cols, base) for n, f in enumerate(spec["figures"], 1)) + "</div>")
@@ -452,6 +482,20 @@ def build(spec, base):
             th = "".join(f"<th>{rich(c)}</th>" for c in sec["table"]["columns"])
             body = "".join("<tr>" + "".join(f"<td>{rich(x)}</td>" for x in r) + "</tr>" for r in sec["table"]["rows"])
             inner += f'<div class="tbl"><table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
+        for part in sec.get("parts") or []:
+            inner += f'<h3>{rich(part.get("heading", ""))}</h3>' if part.get("heading") else ""
+            inner += f'<p>{rich(part["text"])}</p>' if part.get("text") else ""
+            if part.get("table"):
+                th = "".join(f"<th>{rich(c)}</th>" for c in part["table"]["columns"])
+                body = "".join("<tr>" + "".join(f"<td>{rich(x)}</td>" for x in r) + "</tr>" for r in part["table"]["rows"])
+                inner += f'<div class="tbl"><table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
+            if part.get("steps"):
+                inner += "<ol>" + "".join(f"<li>{rich(x)}</li>" for x in part["steps"]) + "</ol>"
+            inner += f'<p class="muted">{rich(part["note"])}</p>' if part.get("note") else ""
+        if sec.get("collapsed"):
+            nav.append((f"sec{i}", sec["heading"]))
+            parts.append(f'<section id="sec{i}"><details class="card seq"><summary>{rich(sec["heading"])}</summary><div class="seq-in">{inner}</div></details></section>')
+            continue
         add(f"sec{i}", sec["heading"], inner)
     if spec.get("open"):
         add("open", h["open"], '<div class="card notes"><ul>' + "".join(f"<li>{rich(x)}</li>" for x in spec["open"]) + "</ul></div>")
@@ -469,13 +513,14 @@ def build(spec, base):
 <p class="lead">{rich(spec["lead"])}</p><div class="stats">{stats}</div>{rule_html}</header>
 {"".join(parts)}
 </div>
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Enlarged image"><img alt=""></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Enlarged image" tabindex="-1"><button class="lb-x" type="button">Close ✕</button><img alt=""></div>
 <script>
-(function(){{var lb=document.getElementById('lb'),im=lb.querySelector('img');
-document.querySelectorAll('.zoom').forEach(function(b){{b.addEventListener('click',function(){{im.src=b.querySelector('img').src;lb.classList.add('on');}});}});
-document.querySelectorAll('.ba td img').forEach(function(i){{i.addEventListener('click',function(){{im.src=i.src;lb.classList.add('on');}});}});
-lb.addEventListener('click',function(){{lb.classList.remove('on');}});
-document.addEventListener('keydown',function(e){{if(e.key==='Escape')lb.classList.remove('on');}});}})();
+(function(){{var lb=document.getElementById('lb'),im=lb.querySelector('img'),x=lb.querySelector('.lb-x'),from=null;
+function open(b){{var i=b.querySelector('img');im.src=i.currentSrc||i.src;im.alt=i.alt;from=b;lb.classList.add('on');x.focus();}}
+function close(){{if(!lb.classList.contains('on'))return;lb.classList.remove('on');if(from)from.focus();}}
+document.addEventListener('click',function(e){{var b=e.target.closest&&e.target.closest('.zoom');if(b){{open(b);}}}});
+lb.addEventListener('click',function(e){{if(e.target!==im)close();}});
+document.addEventListener('keydown',function(e){{if(!lb.classList.contains('on'))return;if(e.key==='Escape'){{close();}}else if(e.key==='Tab'){{e.preventDefault();x.focus();}}}});}})();
 </script>'''
 
 
@@ -488,14 +533,26 @@ def two_languages(page, alt_page, labels, titles):
             part = re.sub(r'href="#([^"]+)"', lambda m: f'href="#{prefix}{m.group(1)}"', part)
         return part
     head, tail = page[:page.index('<nav class="nav"')], page[page.index('<div class="lb"'):]
+    pool, seen = [], {}
+
+    def share(part):
+        def one(m):
+            uri = m.group(1)
+            if uri not in seen:
+                seen[uri] = len(pool)
+                pool.append(uri)
+            return f'src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-img="{seen[uri]}"'
+        return re.sub(r'src="(data:image/[^"]+)"', one, part)
     buttons = "".join(f'<button type="button" data-set="{i}" aria-pressed="{str(i == 0).lower()}">{html.escape(l)}</button>' for i, l in enumerate(labels))
     js = ("<script>(function(){var t=" + json.dumps(titles) + ";function show(i){document.querySelectorAll('[data-lang]').forEach(function(d){d.hidden=d.getAttribute('data-lang')!==String(i);});"
           "document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-set')===String(i)));});document.title=t[i];"
           "try{localStorage.setItem('qa-report-lang',String(i));}catch(e){}}"
           "document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){show(+b.getAttribute('data-set'));});});"
           "var s=0;try{s=+(localStorage.getItem('qa-report-lang')||0);}catch(e){}show(s===1?1:0);})();</script>")
+    first, second = share(body(page, "")), share(body(alt_page, "l2-"))
+    imgs = ("<script>(function(){var p=" + json.dumps(pool) + ";document.querySelectorAll('img[data-img]').forEach(function(i){i.src=p[+i.getAttribute('data-img')];});})();</script>")
     return (head + f'<div class="lang"><div role="group" aria-label="Language">{buttons}</div></div>'
-            + f'<div data-lang="0">{body(page, "")}</div><div data-lang="1" hidden>{body(alt_page, "l2-")}</div>' + tail + js)
+            + f'<div data-lang="0">{first}</div><div data-lang="1" hidden>{second}</div>' + tail + imgs + js)
 
 
 def export_pdf(out_html):
