@@ -24,6 +24,7 @@ One light-theme page that answers, in this order: is it good, what was judged ag
    For a ticket test, every row and every `retest` check carries:
    - **`kind`:** `change` for what the ticket changes, `regression` for what must keep working. The page colours them apart. `kind_label` renames the tag, e.g. the ticket id or a translation.
    - **`links`:** where the reader checks it by hand, one per surface the check looked at: `[["Dashboard", url], ["Web", url]]`. The record's own page, not a list the reader has to search.
+   A ticket test also tells the reader how to set up its test data again, so someone can repeat the run: a `sections` entry with `collapsed: true` and `parts`, one part per step (the page and its link, a table of each field and the value picked, publish or push steps with who they affect, where to submit as a visitor). Write dates relative to the day of the run ("yesterday", "one year from today"), since fixed dates go stale. A run that only read existing records says so in `no_setup` instead.
    A ticket test may also fill `retest`: `change` checks with the old build's screenshot as Before, `regression` checks with the record before the action (Pending, then Published).
 
    For a fix retest, fill `retest` (one entry per ticket; `rows` may be left out):
@@ -45,7 +46,7 @@ One light-theme page that answers, in this order: is it good, what was judged ag
 
    Fix the spec or retake the screenshot, rebuild, and review again until every answer is on the page. When a shot cannot be retaken, tell the user before posting: weak proof does not change the verdict, it holds the post until a retake or the user's go-ahead. The PNGs and their comments are what you hand over; publish the page only when asked.
 6. Otherwise, open the page once, then hand it over:
-   - **Artifact tool available:** publish it private; the link goes in the tracker comment. On a rerun, republish to the same URL.
+   - **Artifact tool available:** publish it private; the link goes in the tracker comment. On a rerun, republish to the same URL. A private page does not open for the tracker's readers: tell the user to share it before they rely on the link.
    - **No Artifact tool:** build again with `--pdf` and attach the PDF to the tracker comment. Trackers preview a PDF inline; an HTML file has to be downloaded.
 
 ## The page contract

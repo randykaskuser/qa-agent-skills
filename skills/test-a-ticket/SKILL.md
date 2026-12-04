@@ -126,6 +126,7 @@ If memory or the project notes already record the user's answers, state them bac
 - **Survey real data before inventing it.** List records through the API and group them by shape: empty, plain text, with line breaks, with HTML, with and without related objects. Old data is where regressions hide, and real examples beat made-up ones.
 - **Always set the app / tenant / workspace explicitly** in the URL. Pages remember the last selection, which may be a real client's data. Test on a reference or internal tenant, never on a client's.
 - **Keep a log of what you change** on your QA records — removed fields, changed dates — so the report can list it.
+- **Write the setup down as steps someone can repeat** while you create the data, not afterwards: the page and its URL, each field and the value you picked, publish or push steps and who they affect, and where you submitted as a visitor. Write dates relative to the run ("yesterday", "one year from today"). These steps become the results page's collapsed "How to set up this test data" section (Phase 8).
 - **Leave QA records in a useful end state**, for example one record that shows every supported format, so the user can look at it later.
 
 ## Phase 7: Execute
@@ -160,7 +161,7 @@ A developer must be able to reproduce from the card alone. Use the repro card in
 ## Phase 8: Report
 
 1. **Re-count before posting.** Count pass/fail/blocked per section against the actual checklist items. Totals that don't add up destroy trust in the rest.
-2. **Build the results page.** **REQUIRED SUB-SKILL:** use qa-agent-skills:report-test-results (run type: ticket test). It is private and goes with the comment, so it needs no separate permission.
+2. **Build the results page.** **REQUIRED SUB-SKILL:** use qa-agent-skills:report-test-results (run type: ticket test). Put the setup steps from Phase 6 in its collapsed setup section. It is private and goes with the comment, so it needs no separate permission.
 3. **Post one results comment per ticket** (template in `references/templates.md`): at most five bullets: verdict and count, what was checked, bugs, anything outside this change, proof. Per-item results, test data and repro detail live on the results page and in the bug tickets. If a posted comment turns out to be wrong, **edit it** instead of adding a second one.
 4. **Tick the checkboxes** that passed, one edit per item, anchored on each item's unique leading text (`- [ ] <text>`). Leave fails, blocked and partial items unticked and explain them in the comment. Tick "Done when" lines only if they are fully true.
 5. **Bug tickets:** list them as proposals (team, title, severity, one-line why) and ask. Create them only after approval, linked as related to both the QA and dev tickets. A backend bug goes to the backend team even when found through a frontend ticket.

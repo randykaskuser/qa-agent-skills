@@ -38,6 +38,7 @@ Spec (* = required):
                 a failed or differing row needs at least one figure in the page
   table         {heading, columns[], rows[[...]], links[[[label, url], ...] per row]}: everything that was tested
   language      label of this spec's language for the --alt switch, e.g. "English"
+  no_setup      on a ticket run without a setup guide: why there is none, e.g. "read-only: existing records only"
   open          [text]: every action or decision, each with who: dev questions, proposed standards, blocked items, test data left behind
   sections      [{heading*, text, items[], table: {columns[], rows[[...]]}, parts, collapsed}]: anything else the reader needs, before open;
                 parts: [{heading, text, table, steps[], note}] sub-blocks with their own h3 (a how-to, a setup guide);
@@ -225,6 +226,10 @@ def check(spec, base):
             if len(l) != 2 or not re.match(r"https?://", str(l[1])):
                 errs.append(f"{name}: links entries are [label, http(s) url]")
     if ticket_run:
+        guide = any(sec.get("collapsed") and sec.get("parts") for sec in spec.get("sections") or [])
+        if not guide and not str(spec.get("no_setup", "")).strip():
+            errs.append("a ticket run tells the reader how to set up its test data again: a section with collapsed: true and parts "
+                        "(page and link, each field's value, publish steps), or no_setup: \"<why>\" when the run only read existing data")
         for name, o in items:
             if o.get("kind") not in KINDS:
                 errs.append(f"{name}: a ticket run says on every row and check whether it is the ticket's change or a regression: kind change|regression")
