@@ -13,11 +13,12 @@ The core is five skills, covering the situations QA actually shows up in:
 | [`consistency-check`](skills/consistency-check) | The same flow must match across web, Android, iOS or builds, or the steps of one app must share one layout | Marked side-by-side screenshots judged against a named source of truth, then bugs per platform |
 | [`write-test-cases`](skills/write-test-cases) | There **is** a spec, user story, or acceptance criteria — and you want test cases from it | Review-ready test cases, a TestRail/Qase/Zephyr-ready export, and a Postman collection when the spec describes an API |
 
-Plus eleven more:
+Plus twelve more:
 
 | Skill | What it does |
 |---|---|
 | [`report-test-results`](skills/report-test-results) | One easy-to-read results page for a test run: verdict, what it was judged against, every item, the proof for each failure, what is open. For a verified bug fix, before/after tables per ticket plus a PNG to paste into the tracker comment. Called by `test-a-ticket`, `explore-app-without-spec`, `consistency-check` and `verify-bug-fix`; refuses a spec with a failure that has no source, date or proof |
+| [`write-bug-report`](skills/write-bug-report) | A confirmed bug to a short ticket: steps, expected, actual, cause, and marked screenshots with the page and full API URLs under each one. Sentences follow Simplified Technical English. `annotate_bug.py` draws the numbered boxes with their Expected and Why lines. Called by `test-a-ticket` |
 | [`export-cases-to-qase`](skills/export-cases-to-qase) | Markdown test cases (from `write-test-cases` or `explore-app-without-spec`) to one CSV Qase imports: Qase's own headers or a real export as template, suites first, every dropped column named |
 | [`automate-ticket-in-batches`](skills/automate-ticket-in-batches) | Autonomous iterative test-automation loop across navigation sections: live visual inspection, catalogue gap analysis, 100% P0/P1 coverage, 1 MR per section, subagent code review, live execution, zero leftovers, and Linear reporting |
 | [`automation-architecture`](skills/automation-architecture) | Principal-SDET partner for Playwright automation: requirements analysis, web/api/mobile monorepo layout with a shared core, flat POMs, `APIRequestContext`, test plans, production-readiness review |
