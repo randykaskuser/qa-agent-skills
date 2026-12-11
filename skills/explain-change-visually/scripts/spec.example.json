@@ -1,0 +1,706 @@
+{
+ "title": "Sale price check",
+ "languages": [
+  "en",
+  "id"
+ ],
+ "headline": {
+  "en": "Does the shop show the sale price?",
+  "id": "Apakah toko menampilkan harga diskon?"
+ },
+ "lead": {
+  "en": "A product with a sale price must show **that price**. That is the whole check.",
+  "id": "Produk yang punya harga diskon harus menampilkan **harga itu**. Cuma itu yang dicek."
+ },
+ "source": {
+  "en": "fictional example; in a real guide: code version, environment and date.",
+  "id": "contoh fiktif; di panduan asli: versi kode, environment, dan tanggal."
+ },
+ "choices": [
+  {
+   "id": "where",
+   "label": {
+    "en": "Where",
+    "id": "Di mana"
+   },
+   "options": [
+    {
+     "id": "web",
+     "label": "Website"
+    },
+    {
+     "id": "app",
+     "label": {
+      "en": "Mobile app",
+      "id": "Aplikasi HP"
+     }
+    },
+    {
+     "id": "dash",
+     "label": "Dashboard"
+    }
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "when": {
+    "where": "web"
+   },
+   "takeaway": {
+    "en": "Same API response on both sides. Only the line that the screen reads is different.",
+    "id": "Response API-nya sama di kedua sisi. Yang beda cuma baris yang dibaca layar."
+   },
+   "before": {
+    "ok": false,
+    "frame": {
+     "type": "browser",
+     "width": 1280,
+     "url": "staging.shop.example/jackets/rain"
+    },
+    "blocks": [
+     {
+      "type": "columns",
+      "items": [
+       [
+        {
+         "type": "hero",
+         "text": {
+          "en": "Rain jacket",
+          "id": "Jaket hujan"
+         },
+         "height": 260
+        }
+       ],
+       [
+        {
+         "type": "title",
+         "text": {
+          "en": "Rain jacket",
+          "id": "Jaket hujan"
+         }
+        },
+        {
+         "type": "title",
+         "text": "$120",
+         "mark": {
+          "en": "Price",
+          "id": "Harga"
+         }
+        },
+        {
+         "type": "button",
+         "text": {
+          "en": "Add to cart",
+          "id": "Masukkan keranjang"
+         }
+        }
+       ]
+      ]
+     }
+    ],
+    "facts": [
+     [
+      {
+       "en": "Price in the shop",
+       "id": "Harga di toko"
+      },
+      "$120"
+     ],
+     [
+      {
+       "en": "Sale price set",
+       "id": "Harga diskon diatur"
+      },
+      "$90"
+     ]
+    ],
+    "why": {
+     "en": "The customer sees the old price.",
+     "id": "Pelanggan melihat harga lama."
+    },
+    "data": {
+     "title": {
+      "en": "API: the screen reads \"price\"",
+      "id": "API: layar membaca \"price\""
+     },
+     "lines": [
+      "\"name\": \"Rain jacket\",",
+      {
+       "hit": "\"price\": 120,"
+      },
+      "\"sale_price\": 90"
+     ]
+    }
+   },
+   "after": {
+    "ok": true,
+    "frame": {
+     "type": "browser",
+     "width": 1280,
+     "url": "staging.shop.example/jackets/rain"
+    },
+    "blocks": [
+     {
+      "type": "columns",
+      "items": [
+       [
+        {
+         "type": "hero",
+         "text": {
+          "en": "Rain jacket",
+          "id": "Jaket hujan"
+         },
+         "height": 260
+        }
+       ],
+       [
+        {
+         "type": "title",
+         "text": {
+          "en": "Rain jacket",
+          "id": "Jaket hujan"
+         }
+        },
+        {
+         "type": "title",
+         "text": "$90",
+         "mark": {
+          "en": "Price",
+          "id": "Harga"
+         }
+        },
+        {
+         "type": "button",
+         "text": {
+          "en": "Add to cart",
+          "id": "Masukkan keranjang"
+         }
+        }
+       ]
+      ]
+     }
+    ],
+    "facts": [
+     [
+      {
+       "en": "Price in the shop",
+       "id": "Harga di toko"
+      },
+      "$90"
+     ],
+     [
+      {
+       "en": "Sale price set",
+       "id": "Harga diskon diatur"
+      },
+      "$90"
+     ]
+    ],
+    "why": {
+     "en": "The customer sees the sale price.",
+     "id": "Pelanggan melihat harga diskon."
+    },
+    "data": {
+     "title": {
+      "en": "API: the screen now reads \"sale_price\"",
+      "id": "API: layar sekarang membaca \"sale_price\""
+     },
+     "lines": [
+      "\"name\": \"Rain jacket\",",
+      "\"price\": 120,",
+      {
+       "hit": "\"sale_price\": 90"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "when": {
+    "where": "app"
+   },
+   "takeaway": {
+    "en": "Same API response on both sides. Only the line that the screen reads is different.",
+    "id": "Response API-nya sama di kedua sisi. Yang beda cuma baris yang dibaca layar."
+   },
+   "before": {
+    "ok": false,
+    "frame": {
+     "type": "phone",
+     "width": 390,
+     "unit": "pt",
+     "title": "Shop",
+     "tabs": [
+      {
+       "en": "Home",
+       "id": "Beranda"
+      },
+      {
+       "en": "Search",
+       "id": "Cari"
+      },
+      {
+       "en": "Cart",
+       "id": "Keranjang"
+      }
+     ]
+    },
+    "blocks": [
+     {
+      "type": "hero",
+      "text": {
+       "en": "Rain jacket",
+       "id": "Jaket hujan"
+      },
+      "height": 180
+     },
+     {
+      "type": "title",
+      "text": "$120",
+      "mark": {
+       "en": "Price",
+       "id": "Harga"
+      }
+     },
+     {
+      "type": "button",
+      "text": {
+       "en": "Add to cart",
+       "id": "Masukkan keranjang"
+      }
+     }
+    ],
+    "facts": [
+     [
+      {
+       "en": "Price in the shop",
+       "id": "Harga di toko"
+      },
+      "$120"
+     ],
+     [
+      {
+       "en": "Sale price set",
+       "id": "Harga diskon diatur"
+      },
+      "$90"
+     ]
+    ],
+    "why": {
+     "en": "The customer sees the old price.",
+     "id": "Pelanggan melihat harga lama."
+    },
+    "data": {
+     "title": {
+      "en": "API: the screen reads \"price\"",
+      "id": "API: layar membaca \"price\""
+     },
+     "lines": [
+      "\"name\": \"Rain jacket\",",
+      {
+       "hit": "\"price\": 120,"
+      },
+      "\"sale_price\": 90"
+     ]
+    }
+   },
+   "after": {
+    "ok": true,
+    "frame": {
+     "type": "phone",
+     "width": 390,
+     "unit": "pt",
+     "title": "Shop",
+     "tabs": [
+      {
+       "en": "Home",
+       "id": "Beranda"
+      },
+      {
+       "en": "Search",
+       "id": "Cari"
+      },
+      {
+       "en": "Cart",
+       "id": "Keranjang"
+      }
+     ]
+    },
+    "blocks": [
+     {
+      "type": "hero",
+      "text": {
+       "en": "Rain jacket",
+       "id": "Jaket hujan"
+      },
+      "height": 180
+     },
+     {
+      "type": "title",
+      "text": "$90",
+      "mark": {
+       "en": "Price",
+       "id": "Harga"
+      }
+     },
+     {
+      "type": "button",
+      "text": {
+       "en": "Add to cart",
+       "id": "Masukkan keranjang"
+      }
+     }
+    ],
+    "facts": [
+     [
+      {
+       "en": "Price in the shop",
+       "id": "Harga di toko"
+      },
+      "$90"
+     ],
+     [
+      {
+       "en": "Sale price set",
+       "id": "Harga diskon diatur"
+      },
+      "$90"
+     ]
+    ],
+    "why": {
+     "en": "The customer sees the sale price.",
+     "id": "Pelanggan melihat harga diskon."
+    },
+    "data": {
+     "title": {
+      "en": "API: the screen now reads \"sale_price\"",
+      "id": "API: layar sekarang membaca \"sale_price\""
+     },
+     "lines": [
+      "\"name\": \"Rain jacket\",",
+      "\"price\": 120,",
+      {
+       "hit": "\"sale_price\": 90"
+      }
+     ]
+    }
+   },
+   "steps": [
+    {
+     "title": {
+      "en": "What does the app receive?",
+      "id": "Apa yang diterima aplikasi?"
+     },
+     "do": [
+      {
+       "en": "Connect the phone to your proxy tool (Proxyman, Charles).",
+       "id": "Sambungkan HP ke proxy (Proxyman, Charles)."
+      },
+      {
+       "en": "Open the product in the app, then find `/api/products/7`.",
+       "id": "Buka produknya di aplikasi, lalu cari `/api/products/7`."
+      }
+     ],
+     "copy": "/api/products/7"
+    },
+    {
+     "title": {
+      "en": "What is on the screen?",
+      "id": "Apa yang tampil?"
+     },
+     "do": [
+      {
+       "en": "Read the price under the picture.",
+       "id": "Baca harga di bawah gambar."
+      }
+     ],
+     "wrong": "$120",
+     "right": "$90"
+    }
+   ]
+  },
+  {
+   "when": {
+    "where": "dash"
+   },
+   "takeaway": {
+    "en": "The fix changes nothing in the dashboard. The difference is in the shop.",
+    "id": "Fix ini tidak mengubah dashboard. Bedanya ada di toko."
+   },
+   "before": {
+    "ok": true,
+    "frame": {
+     "type": "dashboard",
+     "width": 1280,
+     "url": "staging-admin.shop.example/products",
+     "menu": [
+      {
+       "en": "Orders",
+       "id": "Pesanan"
+      },
+      {
+       "en": "Products",
+       "id": "Produk"
+      },
+      {
+       "en": "Customers",
+       "id": "Pelanggan"
+      }
+     ],
+     "active": {
+      "en": "Products",
+      "id": "Produk"
+     }
+    },
+    "blocks": [
+     {
+      "type": "title",
+      "text": {
+       "en": "Products",
+       "id": "Produk"
+      }
+     },
+     {
+      "type": "table",
+      "columns": [
+       {
+        "en": "Product",
+        "id": "Produk"
+       },
+       {
+        "en": "Price",
+        "id": "Harga"
+       },
+       {
+        "en": "Sale price",
+        "id": "Harga diskon"
+       }
+      ],
+      "rows": [
+       [
+        {
+         "en": "Rain jacket",
+         "id": "Jaket hujan"
+        },
+        "$120",
+        "$90"
+       ],
+       [
+        {
+         "en": "Wool hat",
+         "id": "Topi wol"
+        },
+        "$25",
+        "-"
+       ]
+      ],
+      "mark_cell": [
+       0,
+       2
+      ]
+     }
+    ],
+    "why": {
+     "en": "The dashboard always showed the sale price.",
+     "id": "Dashboard memang selalu menampilkan harga diskon."
+    },
+    "data": {
+     "title": {
+      "en": "API: the dashboard reads both prices",
+      "id": "API: dashboard membaca kedua harga"
+     },
+     "lines": [
+      "\"name\": \"Rain jacket\",",
+      "\"price\": 120,",
+      {
+       "hit": "\"sale_price\": 90"
+      }
+     ]
+    }
+   },
+   "after": {
+    "ok": true,
+    "frame": {
+     "type": "dashboard",
+     "width": 1280,
+     "url": "staging-admin.shop.example/products",
+     "menu": [
+      {
+       "en": "Orders",
+       "id": "Pesanan"
+      },
+      {
+       "en": "Products",
+       "id": "Produk"
+      },
+      {
+       "en": "Customers",
+       "id": "Pelanggan"
+      }
+     ],
+     "active": {
+      "en": "Products",
+      "id": "Produk"
+     }
+    },
+    "blocks": [
+     {
+      "type": "title",
+      "text": {
+       "en": "Products",
+       "id": "Produk"
+      }
+     },
+     {
+      "type": "table",
+      "columns": [
+       {
+        "en": "Product",
+        "id": "Produk"
+       },
+       {
+        "en": "Price",
+        "id": "Harga"
+       },
+       {
+        "en": "Sale price",
+        "id": "Harga diskon"
+       }
+      ],
+      "rows": [
+       [
+        {
+         "en": "Rain jacket",
+         "id": "Jaket hujan"
+        },
+        "$120",
+        "$90"
+       ],
+       [
+        {
+         "en": "Wool hat",
+         "id": "Topi wol"
+        },
+        "$25",
+        "-"
+       ]
+      ],
+      "mark_cell": [
+       0,
+       2
+      ]
+     }
+    ],
+    "why": {
+     "en": "The dashboard always showed the sale price.",
+     "id": "Dashboard memang selalu menampilkan harga diskon."
+    },
+    "data": {
+     "title": {
+      "en": "API: the dashboard reads both prices",
+      "id": "API: dashboard membaca kedua harga"
+     },
+     "lines": [
+      "\"name\": \"Rain jacket\",",
+      "\"price\": 120,",
+      {
+       "hit": "\"sale_price\": 90"
+      }
+     ]
+    }
+   },
+   "steps": [
+    {
+     "title": {
+      "en": "Is the sale price saved?",
+      "id": "Apakah harga diskon tersimpan?"
+     },
+     "do": [
+      {
+       "en": "Open **Products**, then **Rain jacket**.",
+       "id": "Buka **Produk**, lalu **Jaket hujan**."
+      },
+      {
+       "en": "Save, reload, and read the sale price again.",
+       "id": "Simpan, reload, lalu baca lagi harga diskonnya."
+      },
+      {
+       "en": "Then open the website and the app: that is where the change shows.",
+       "id": "Lalu buka website dan aplikasi: di sanalah perubahannya terlihat."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "setup": [
+  {
+   "en": "Set a sale price of $90 on one test product.",
+   "id": "Atur harga diskon $90 di satu produk tes."
+  }
+ ],
+ "steps": [
+  {
+   "title": {
+    "en": "What does the API send?",
+    "id": "Apa yang dikirim API?"
+   },
+   "do": [
+    {
+     "en": "Open DevTools, tab **Network**, filter `products`, then reload.",
+     "id": "Buka DevTools, tab **Network**, filter `products`, lalu reload."
+    },
+    {
+     "en": "Open **Response** and read `sale_price`.",
+     "id": "Buka **Response** dan baca `sale_price`."
+    }
+   ],
+   "copy": "products",
+   "note": {
+    "en": "This proves the data, not what the customer sees. Go on to step 2.",
+    "id": "Ini membuktikan datanya, belum yang dilihat pelanggan. Lanjut ke langkah 2."
+   }
+  },
+  {
+   "title": {
+    "en": "What is on the page?",
+    "id": "Apa yang tampil?"
+   },
+   "do": [
+    {
+     "en": "Right-click the price, choose **Inspect**.",
+     "id": "Klik kanan harganya, pilih **Inspect**."
+    }
+   ],
+   "wrong": "<span class=\"price\">$120</span>",
+   "right": "<span class=\"price\">$90</span>"
+  }
+ ],
+ "looks_wrong": [
+  [
+   {
+    "en": "A product without a sale price shows $120",
+    "id": "Produk tanpa harga diskon menampilkan $120"
+   },
+   {
+    "en": "Correct: `sale_price` is empty there.",
+    "id": "Benar: `sale_price`-nya kosong."
+   }
+  ]
+ ],
+ "checklist": [
+  {
+   "en": "Website shows $90",
+   "id": "Website menampilkan $90"
+  },
+  {
+   "en": "App shows $90",
+   "id": "Aplikasi menampilkan $90"
+  },
+  {
+   "en": "Dashboard still shows both prices",
+   "id": "Dashboard tetap menampilkan kedua harga"
+  }
+ ]
+}

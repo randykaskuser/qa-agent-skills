@@ -13,7 +13,7 @@ The core is five skills, covering the situations QA actually shows up in:
 | [`consistency-check`](skills/consistency-check) | The same flow must match across web, Android, iOS or builds, or the steps of one app must share one layout | Marked side-by-side screenshots judged against a named source of truth, then bugs per platform |
 | [`write-test-cases`](skills/write-test-cases) | There **is** a spec, user story, or acceptance criteria — and you want test cases from it | Review-ready test cases, a TestRail/Qase/Zephyr-ready export, and a Postman collection when the spec describes an API |
 
-Plus twelve more:
+Plus thirteen more:
 
 | Skill | What it does |
 |---|---|
@@ -27,6 +27,7 @@ Plus twelve more:
 | [`review-tech-article`](skills/review-tech-article) | Reviews a drafted article before publish — hunts Indonesian literal-translation calques ("rancu"), keeps technical terms in English, cuts wordiness, re-verifies claims, and returns the fixed draft plus a review log |
 | [`write-ugc-video-ad`](skills/write-ugc-video-ad) | Short-form video ad scripts (TikTok, Reels, Shorts) tuned for Google Flow / Veo 3 |
 | [`find-repo-gaps`](skills/find-repo-gaps) | Answers "what's missing in this repo?": five scanners (unfinished work, dead ends, recent-commit loose ends, resilience, test gaps), a noise filter, ICE-ranked top five with `path:line` evidence, and grounded feature suggestions. Report only, no code changes |
+| [`explain-change-visually`](skills/explain-change-visually) | Someone has to understand or hand-check a fix: one page with the screen before and after side by side (website, mobile app or dashboard), the API line each version reads, the steps to check it, and what looks wrong but is fine. Draws the screens from a JSON spec; refuses a spec with a missing case, mark or translation |
 | [`annotate-screen`](skills/annotate-screen) | Before you change a screen: real screenshots of its key states with numbered pins, every control and its choices, the rough edges ranked, and a map of the source files, as one HTML page |
 | [`design-tests-for-new-app`](skills/design-tests-for-new-app) | A new app version or big feature set, from tickets to test design: today-vs-new comparison with a four-bucket case split, strategy and test plan, catalogue cases traced to ticket lines, fresh AC and edge-case reviewer passes, one blocked conflict ticket, one edited-in-place comment per ticket, a coverage page, and cases marked for automation. Resumes or repairs an earlier pass instead of redoing it |
 
