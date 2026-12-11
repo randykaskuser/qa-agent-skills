@@ -113,6 +113,12 @@ with tempfile.TemporaryDirectory() as tmp:
         fails.append(f"report_test_results example: {r.stdout[-300:]} {r.stderr[-300:]}")
     elif not any(f.endswith("-before-after.png") for f in os.listdir(tmp)):
         fails.append("report_test_results --png wrote no PNG")
+    # explain-change-visually example
+    vg = os.path.join(sk, "explain-change-visually/scripts")
+    r = subprocess.run([sys.executable, os.path.join(vg, "build_visual_guide.py"), os.path.join(vg, "spec.example.json"),
+                        os.path.join(tmp, "guide.html")], capture_output=True, text=True)
+    if r.returncode or not os.path.exists(os.path.join(tmp, "guide.html")):
+        fails.append(f"build_visual_guide example: {r.stdout[-300:]} {r.stderr[-300:]}")
     # qase converter
     qs = os.path.join(sk, "export-cases-to-qase/scripts/to_qase_csv.py")
     cases = os.path.join(tmp, "results"); os.mkdir(cases)
