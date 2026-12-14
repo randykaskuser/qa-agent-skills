@@ -164,6 +164,7 @@ with tempfile.TemporaryDirectory() as tmp:
         r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); "
                             "from compare_panels import panel, compose, RED, GRN; import marks; "
                             "assert RED == marks.VERDICT['bug'] and GRN == marks.VERDICT['ok']; "
+                            "assert marks.line_width(2320, (16, 96, 671, 150)) <= 5, 'box line covers its text'; "
                             "b = panel(sys.argv[2], (0, 0, 900, 400), [(10, 10, 200, 90, RED, 'x')]); "
                             "compose(sys.argv[3], [('BEFORE', b, [(RED, 'x')]), ('AFTER', b, [(GRN, 'y')])])",
                             os.path.join(sk, "report-test-results/scripts"), os.path.join(tmp, "shot.png"),

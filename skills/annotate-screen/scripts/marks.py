@@ -107,6 +107,13 @@ def wrap(d, text, fnt, width):
     return lines + [line]
 
 
+def line_width(crop_width, box):
+    """Box outline width: grows with the crop, but never more than a tenth of the box's short side, so a box
+    drawn tight around one line of text never covers that text (a wide 2x crop gave 15 px on a 40 px box)."""
+    short = min(box[2] - box[0], box[3] - box[1])
+    return max(2, min(max(4, crop_width // 150), int(short // 10)))
+
+
 def panel(path, crop, boxes, scale=1.0):
     """Open a screenshot, draw boxes (x0, y0, x1, y1, colour, label) in its pixels, return the crop.
     colour is a VERDICT key or an RGB tuple from VERDICT."""
@@ -117,7 +124,7 @@ def panel(path, crop, boxes, scale=1.0):
     for x0, y0, x1, y1, colour, label in boxes:
         colour = VERDICT.get(colour, colour) if isinstance(colour, str) else colour
         x0, y0, x1, y1 = [v * scale for v in (x0, y0, x1, y1)]
-        d.rectangle([x0, y0, x1, y1], outline=colour, width=max(4, cw // 150))
+        d.rectangle([x0, y0, x1, y1], outline=colour, width=line_width(cw, (x0, y0, x1, y1)))
         if not label:
             continue
         f = font(max(22, cw // 28))
