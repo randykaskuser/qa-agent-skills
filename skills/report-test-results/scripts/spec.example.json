@@ -1,88 +1,95 @@
 {
-  "title": "Checkout rework: test run",
-  "eyebrow": "QA-12 · Checkout rework",
-  "lead": "<strong>Not ready: 1 of 4 checks failed.</strong> Approve the proposed bug for the discount code; the iOS check waits for a test build. Staging, build 2.4.1, 19 Nov 2026.",
-  "columns": [
-    "Result"
+  "run": "ticket",
+  "language": "English",
+  "title": "SHOP-28 and SHOP-31: QA results on staging",
+  "eyebrow": "SHOP-28 · SHOP-31 · Checkout · web !512, !514",
+  "lead": "<strong>Not ready yet: 3 of 5 checks pass, 1 failed, 1 not run.</strong> You decide: approve the proposed bug for the discount code; the iOS check waits for a test build. Staging, build 2.4.1, 19 Nov 2026.",
+  "tickets": [
+    {
+      "id": "SHOP-28",
+      "title": "Saved address keeps the postcode",
+      "note": "In QA. Fix: web !512, live on staging.",
+      "url": "https://tracker.example/SHOP-28"
+    },
+    {
+      "id": "SHOP-31",
+      "title": "Clearing the discount code removes it from the order",
+      "note": "In QA. Fix: web !514, live on staging.",
+      "url": "https://tracker.example/SHOP-31"
+    }
   ],
   "stats": [
     {
-      "label": "Passed",
+      "label": "Checks passed",
       "count": "ok"
     },
     {
-      "label": "Failed",
+      "label": "Checks failed",
       "count": "x"
     },
     {
-      "label": "Blocked or not run",
-      "count": "b"
+      "label": "Not run",
+      "count": "b",
+      "note": "iOS: no test build"
+    },
+    {
+      "label": "SHOP-28 checks",
+      "value": "3"
+    },
+    {
+      "label": "SHOP-31 checks",
+      "value": "1",
+      "note": "plus 1 regression check"
     }
   ],
   "rule": {
     "title": "Judged against",
     "items": [
-      "Acceptance criteria in SHOP-31",
+      "Acceptance criteria in SHOP-28 and SHOP-31",
       "Request and response seen on staging"
     ]
   },
+  "columns": [
+    "Seen on staging"
+  ],
+  "headings": {
+    "figures": "Proof"
+  },
   "rows": [
     {
-      "item": "Save a new address",
+      "item": "Reopen a saved address",
+      "expected": "Postcode still there",
       "cells": [
         [
           "ok",
-          "PATCH 200, address shown on the order page"
+          "Postcode 10115 kept"
         ]
       ],
       "kind": "change",
+      "kind_label": "SHOP-28",
       "links": [
         [
           "Dashboard",
-          "https://staging.shop.example/admin/orders/8841/address"
+          "https://staging.shop.example/admin/addresses/12"
         ],
         [
           "Web",
-          "https://staging.shop.example/orders/8841/address"
+          "https://staging.shop.example/addresses/12"
         ]
       ]
     },
     {
-      "item": "Clear the discount code",
-      "cells": [
-        [
-          "x",
-          "Old code still applied after reload"
-        ]
-      ],
-      "source": "SHOP-31 AC3",
-      "ticket": "proposed",
-      "kind": "change",
-      "links": [
-        [
-          "Dashboard",
-          "https://staging.shop.example/admin/orders/8841/discount"
-        ],
-        [
-          "Web",
-          "https://staging.shop.example/orders/8841/discount"
-        ]
-      ]
-    },
-    {
-      "item": "Order page shows the new total",
+      "item": "Order page shows the saved label",
+      "expected": "The label the buyer typed",
       "cells": [
         [
           "ok",
-          "$51.25"
+          "Shows “Home”"
         ]
       ],
-      "kind": "regression",
+      "kind": "change",
+      "kind_label": "SHOP-28",
       "links": [
-        [
-          "Dashboard",
-          "https://staging.shop.example/admin/orders/8841"
-        ],
         [
           "Web",
           "https://staging.shop.example/orders/8841"
@@ -90,22 +97,57 @@
       ]
     },
     {
-      "item": "Total in the iOS app",
+      "item": "Save with no change",
+      "expected": "Saved postcode sent again",
       "cells": [
         [
-          "b",
-          "Blocked: no test build"
+          "ok",
+          "PATCH sends postcode 10115"
         ]
       ],
       "kind": "change",
+      "kind_label": "SHOP-28",
       "links": [
         [
           "Dashboard",
-          "https://staging.shop.example/admin/orders/8841?app=ios"
-        ],
+          "https://staging.shop.example/admin/addresses/12"
+        ]
+      ]
+    },
+    {
+      "item": "Clear the discount code",
+      "expected": "Field empty, total without discount",
+      "cells": [
+        [
+          "x",
+          "Old code SAVE10 back after reload"
+        ]
+      ],
+      "source": "SHOP-31 AC3",
+      "ticket": "proposed",
+      "kind": "change",
+      "kind_label": "SHOP-31",
+      "links": [
+        [
+          "Dashboard",
+          "https://staging.shop.example/admin/orders/8841"
+        ]
+      ]
+    },
+    {
+      "item": "Order total in the iOS app",
+      "expected": "$51.25, as on the web",
+      "cells": [
+        [
+          "b",
+          "Not run: no test build"
+        ]
+      ],
+      "kind": "regression",
+      "links": [
         [
           "Web",
-          "https://staging.shop.example/orders/8841?app=ios"
+          "https://staging.shop.example/orders/8841"
         ]
       ]
     }
@@ -113,9 +155,9 @@
   "retest": [
     {
       "id": "SHOP-28",
-      "title": "Saved address keeps the postcode",
-      "sub": "Staging, build 2.4.1, 19 Nov 2026",
-      "comment": "QA passed on staging 2.4.1: postcode and label stay after save and reopen.",
+      "title": "Saved address keeps the postcode: the checks that passed",
+      "sub": "Staging, build 2.4.1, 19 Nov 2026. Before = the developer's screenshot of the old build (SHOP-28 comment). After = staging today, same address.",
+      "comment": "Passed on staging 2.4.1: postcode and label stay after save and reopen.",
       "checks": [
         {
           "check": "Reopen a saved address",
@@ -124,11 +166,8 @@
           "after": "Postcode 10115 kept",
           "after_image": "example/after-postcode.png",
           "kind": "change",
+          "kind_label": "SHOP-28",
           "links": [
-            [
-              "Dashboard",
-              "https://staging.shop.example/admin/addresses/12"
-            ],
             [
               "Web",
               "https://staging.shop.example/addresses/12"
@@ -141,11 +180,8 @@
           "after": "Shows the saved label",
           "after_image": "example/after-label.png",
           "kind": "change",
+          "kind_label": "SHOP-28",
           "links": [
-            [
-              "Dashboard",
-              "https://staging.shop.example/admin/orders/8841"
-            ],
             [
               "Web",
               "https://staging.shop.example/orders/8841"
@@ -157,14 +193,11 @@
           "before": "PATCH sent postcode: null",
           "after": "PATCH sends the stored postcode",
           "kind": "change",
+          "kind_label": "SHOP-28",
           "links": [
             [
               "Dashboard",
               "https://staging.shop.example/admin/addresses/12"
-            ],
-            [
-              "Web",
-              "https://staging.shop.example/addresses/12"
             ]
           ]
         }
@@ -173,7 +206,7 @@
   ],
   "figures": [
     {
-      "title": "Discount code survives a clear",
+      "title": "Discount code comes back after it is cleared",
       "severity": "High",
       "why": "The clear request sends no value, so the old code stays.",
       "tested": [
@@ -186,8 +219,13 @@
       ],
       "expected": "Field empty, total without discount",
       "actual": "Code SAVE10 is back",
-      "evidence": "PATCH /api/orders/8841 {\"note\":\"\"} -> 200\nGET /api/orders/8841 -> {\"discount\":\"SAVE10\"}",
-      "date": "19 Nov 2026, staging 2.4.1"
+      "evidence": [
+        "PATCH /api/orders/8841 {\"note\":\"\"} -> 200",
+        "GET /api/orders/8841 -> {\"discount\":\"SAVE10\"}"
+      ],
+      "date": "19 Nov 2026, staging 2.4.1",
+      "kind": "change",
+      "kind_label": "SHOP-31"
     }
   ],
   "table": {
@@ -200,17 +238,14 @@
       [
         "[QA] order 8841",
         "hidden, discount SAVE10"
+      ],
+      [
+        "[QA] address 12",
+        "postcode 10115, label Home"
       ]
     ]
   },
   "sections": [
-    {
-      "heading": "Not covered",
-      "items": [
-        "Payment providers other than the test card",
-        "Orders with more than one discount code"
-      ]
-    },
     {
       "heading": "How to set up this test data",
       "collapsed": true,
@@ -241,18 +276,18 @@
           "note": "Name it [QA] so it is easy to find and clean up."
         },
         {
-          "heading": "2. Clear the discount",
+          "heading": "2. Save an address",
           "steps": [
-            "Open the order",
-            "Clear the Discount field",
-            "Save and reload"
+            "Open the [QA] buyer's addresses",
+            "Add postcode 10115, label Home",
+            "Save"
           ]
         }
       ]
     }
   ],
   "open": [
-    "<strong>iOS total:</strong> blocked until a test build exists."
-  ],
-  "run": "ticket"
+    "<strong>Discount code bug:</strong> approve the proposed bug for SHOP-31 (product owner).",
+    "<strong>iOS total:</strong> run once a test build exists (iOS team)."
+  ]
 }

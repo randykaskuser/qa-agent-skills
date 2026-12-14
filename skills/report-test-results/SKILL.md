@@ -15,7 +15,7 @@ One light-theme page that answers, in this order: is it good, what was judged ag
 
 | Run (`run`) | columns | one row per | figure per | table |
 |---|---|---|---|---|
-| Ticket test (`ticket`) | `Observed on <env>`, and `expected`, `kind` and `links` on every row | checklist item | failed item, with its repro card | test data and how it was left, with `links` |
+| Ticket test (`ticket`) | `Seen on <env>`, and `expected`, `kind` and `links` on every row | checklist item | failed item, with its repro card | test data and how it was left, with `links` |
 | Platform comparison (`comparison`) | the platforms | compared item | differing item, panels side by side | records tested |
 | Permission test (`permission`) | menu, route, API, after re-login | case | failed case | actors and restored state |
 | Exploration (`exploration`) | `Observed` | behaviour, question, anomaly | anomaly | areas explored |
@@ -25,7 +25,16 @@ One light-theme page that answers, in this order: is it good, what was judged ag
    - **`kind`:** `change` for what the ticket changes, `regression` for what must keep working. The page colours them apart. `kind_label` renames the tag, e.g. the ticket id or a translation.
    - **`links`:** where the reader checks it by hand, one per surface the check looked at: `[["Dashboard", url], ["Web", url]]`. The record's own page, not a list the reader has to search.
    A ticket test also tells the reader how to set up its test data again, so someone can repeat the run: a `sections` entry with `collapsed: true` and `parts`, one part per step (the page and its link, a table of each field and the value picked, publish or push steps with who they affect, where to submit as a visitor). Write dates relative to the day of the run ("yesterday", "one year from today"), since fixed dates go stale. A run that only read existing records says so in `no_setup` instead.
-   A ticket test may also fill `retest`: `change` checks with the old build's screenshot as Before, `regression` checks with the record before the action (Pending, then Published).
+
+   **A ticket test page must have this format** (`scripts/spec.example.json` is a full example). The script refuses a `run: ticket` spec without the parts marked *(checked)*:
+   - **Lead:** short. Sentence one is the verdict with the count ("Not ready yet: 3 of 5 checks pass, 1 failed, 1 not run."), sentence two what the reader decides, then environment and date.
+   - **Stats:** 4 or 5: passed, differ or failed, not run, then checks per ticket ("SHOP-28 checks: 3"). With three or more tickets, one stat per ticket may take it past 5.
+   - **`tickets`:** one card per ticket tested, first on the page *(checked)*.
+   - **`kind_label`:** the ticket id on every `change` row and check, so the tag reads "SHOP-28", not "Change" *(checked)*. A change from two tickets reads "SHOP-28 + SHOP-31". `regression` rows keep the plain tag.
+   - **Headings and column:** "All checks" and "Before and after" (the script's defaults for a ticket run), the column "Seen on <env>" ("Seen on staging"). In a second-language spec, set `headings` and the column in that language.
+   - **`retest`:** a Before/After block for the checks that passed *(checked)*, one entry per ticket, titled "<ticket title>: the checks that passed". Crop each image tight to the part that changed: the button, the field, the picker, never the full page. Before comes from the developer's screenshots of the old build in the ticket comments; with no screenshot, Before says in words what happened ("Save stayed clickable and saved without the edit"). `regression` checks show the record before the action (Pending, then Published). The header pill reads "<n> checks passed" by default, because the block shows only the passed checks, not the whole ticket; set `pill` to word it differently, and translate it in a second-language spec.
+   - **No screen at all:** when no passed check has a screen (an API-only run) or no change check passed, leave `retest` out and say why in `no_retest`.
+   - **Second language** (`--alt`, step 4): required when the team reads another language than the tracker. Take it from the project's notes (`CLAUDE.md`, `AGENTS.md` or the README: a line such as `report_language: Bahasa Indonesia`); without that line, use the language the user writes to you in when it differs from the tracker's; otherwise one language. Name the language and how you chose it in the hand-over.
 
    For a fix retest, fill `retest` (one entry per ticket; `rows` may be left out):
    - **Header:** ticket id and `title` copied word for word from the tracker ticket, then the "QA passed" pill. Passed retests only; verify-bug-fix handles a fix that still fails.
@@ -36,7 +45,7 @@ One light-theme page that answers, in this order: is it good, what was judged ag
    - Crop the same region from both screenshots, only the part that changed: no full-page shots, no sidebars or personal data. Before and After render at the same width, so equal crops line up. Mark the after crop with a `GRN` box from `compare_panels.py` when the change is small.
    - `comment`: the one-line tracker comment that goes with the PNG.
 3. Crop and mark screenshots with `compare_panels.py` (same folder). No personal data or tokens in an image or in `evidence`.
-4. Build; add `--png` for a fix retest. When the user works in another language than the tracker, write the tracker's language first and the user's in a second spec, and build with `--alt <second spec>`: one page with a language switch, the first spec as default. Each spec needs `language` ("English"). It also writes `<id>-before-after.png` (light theme, plus its HTML) per ticket next to the page, rendered with headless Chrome. Post each PNG with its one-line `comment` on the Linear or Jira ticket. The script writes nothing until every red cell names its source and every figure has a date and proof; fix the spec, not the script.
+4. Build; add `--png` for a fix retest. When the team reads another language than the tracker (see the ticket-test format above for how to tell), write the tracker's language first and the user's in a second spec, and build with `--alt <second spec>`: one page with a language switch, the first spec as default. Each spec needs `language` ("English"). It also writes `<id>-before-after.png` (light theme, plus its HTML) per ticket next to the page, rendered with headless Chrome. Post each PNG with its one-line `comment` on the Linear or Jira ticket. The script writes nothing until every red cell names its source and every figure has a date and proof; fix the spec, not the script.
 5. **Review before handing over, every run type.** Give a fresh subagent only the page text (or, for a fix retest, the PNG) and the ticket text, not your reasoning; with no subagent, read it yourself as the reader would. It writes down its answers to the five questions in "The page contract" below, from the page alone, and quotes every word it does not understand. Any "can't tell" or unexplained number is a fix. For a fix retest it also checks each PNG:
    - the title is the ticket's title, word for word;
    - rows are in the order the user does them;

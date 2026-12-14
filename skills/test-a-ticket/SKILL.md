@@ -161,7 +161,14 @@ A developer must be able to reproduce from the card alone. Use the repro card in
 ## Phase 8: Report
 
 1. **Re-count before posting.** Count pass/fail/blocked per section against the actual checklist items. Totals that don't add up destroy trust in the rest.
-2. **Build the results page.** **REQUIRED SUB-SKILL:** use qa-agent-skills:report-test-results (run type: ticket test). Put the setup steps from Phase 6 in its collapsed setup section. It is private and goes with the comment, so it needs no separate permission.
+2. **Build the results page.** **REQUIRED SUB-SKILL:** use qa-agent-skills:report-test-results (run type: ticket test). The page must have that skill's ticket-test format, and its script refuses a spec without it:
+   - the ticket cards (`tickets`) first;
+   - the ticket id as the tag on every change row (`kind_label`);
+   - a Before/After block (`retest`) for the checks that passed, with tight crops: Before from the developer's old-build screenshots in the ticket comments, or in words;
+   - a short verdict lead and 4–5 stats, the headings "All checks" / "Before and after" and the column "Seen on <env>";
+   - a second-language copy (`--alt`) when the team reads another language.
+
+   Take the old-build screenshots from the ticket comments while you read the ticket (Phase 1), and crop the same region of your own screenshots as you test. Put the setup steps from Phase 6 in its collapsed setup section. It is private and goes with the comment, so it needs no separate permission.
 3. **Post one results comment per ticket** (template in `references/templates.md`): at most five bullets: verdict and count, what was checked, bugs, anything outside this change, proof. Per-item results, test data and repro detail live on the results page and in the bug tickets. If a posted comment turns out to be wrong, **edit it** instead of adding a second one.
 4. **Tick the checkboxes** that passed, one edit per item, anchored on each item's unique leading text (`- [ ] <text>`). Leave fails, blocked and partial items unticked and explain them in the comment. Tick "Done when" lines only if they are fully true.
 5. **Bug tickets:** list them as proposals (team, title, severity, one-line why) and ask. Create them only after approval, linked as related to both the QA and dev tickets. **REQUIRED SUB-SKILL:** write each one with qa-agent-skills:write-bug-report. The repro card is for comments and results pages. A backend bug goes to the backend team even when found through a frontend ticket.
