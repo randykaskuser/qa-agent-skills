@@ -40,7 +40,7 @@ A SIDE (before / after)
   data        optional {"title", "lines": [...]}. A line is text, {"hit": text} for what this version uses,
               {"drop": text} for what it ignores by mistake, or {"head": text} to name a second request
 
-BLOCKS: {"type": ..., "mark"?: label}. "mark" draws the red or green outline and its label on the block that changed.
+BLOCKS: {"type": ..., "mark"?: label}. "mark" draws the outline and its label on the block that changed, in the neutral EXPLAIN colour of annotate-screen (type B), never red or green.
   hero text|height, title text, text text, row title|count|height, button text, toast text,
   box w|h|text: always at true size against the screen width, for anything whose size matters,
   field label|value|error, toggle label|on, select label|value, table columns|rows|mark_cell [row, column],
@@ -56,6 +56,9 @@ BLOCKS: {"type": ..., "mark"?: label}. "mark" draws the red or green outline and
   screen is scaled down, and put class="mk" on the one part that changed
 """
 import base64, html, itertools, json, mimetypes, os, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "annotate-screen", "scripts"))
+import marks  # noqa: E402  type B: marks use the EXPLAIN palette, never red or green
 
 FRAMES = {"browser", "phone", "tablet", "dashboard", "image"}
 BLOCKS = {"hero", "title", "text", "row", "box", "button", "field", "toggle", "select", "table", "list", "toast", "columns", "chart", "layers", "html"}
@@ -186,7 +189,7 @@ PAGE = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>@@TITLE@@</title>
 <style>
-:root,:root[data-theme]{color-scheme:light;--ink:#14171f;--mut:#535b6b;--soft:#f1f3f7;--line:#cfd5df;--blue:#1d4ed8;--ok:#0a6b3d;--okbg:#ddf5e7;--bad:#b3122b;--badbg:#ffe1e5}
+:root,:root[data-theme]{color-scheme:light;--ink:#14171f;--mut:#535b6b;--soft:#f1f3f7;--line:#cfd5df;--blue:#1d4ed8;--ok:#0a6b3d;--okbg:#ddf5e7;--bad:#b3122b;--badbg:#ffe1e5;--pin:@@PIN@@;--pinbg:@@PINBG@@}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 .in{max-width:1080px;margin:auto;padding:clamp(20px,3vw,40px) max(16px,2vw)}
@@ -232,9 +235,9 @@ dl{margin:0}dt{font-weight:600}.fine dd{margin:0 0 14px}.facts dt{font-weight:40
 .s-cols{display:flex;gap:calc(var(--u)*16)}.s-cols>div{flex:1;display:flex;flex-direction:column;gap:calc(var(--u)*12)}
 .s-lay{margin:calc(var(--u)*-12) calc(var(--u)*-16)}.s-lay svg{display:block;width:100%;height:auto}.s-lay.pin{position:absolute;left:0;right:0;bottom:0;margin:0}.zoom{border:calc(var(--u)*3) solid var(--c);border-radius:calc(var(--u)*8);overflow:hidden;background:#fff}.zoom svg{display:block;width:100%;height:auto}
 .s-box{align-self:center;display:grid;place-items:center;text-align:center;background:#e3e7ee;font-weight:700;flex:none;max-width:none}
-.mk{position:relative;border-radius:calc(var(--u)*4)}.mk::after{content:"";position:absolute;inset:calc(var(--u)*-6);border:calc(var(--u)*3.5) solid var(--c);border-radius:inherit;pointer-events:none;z-index:2}.s-box.mk{background:var(--b);color:var(--c)}.s-box.mk::after,.tabs.mk::after,.s-table td.mk::after{inset:0;border-radius:0}
-.s-table td.mk{background:var(--b);color:var(--c);font-weight:700}
-.mkl{align-self:flex-start;background:var(--c);color:#fff;font-weight:700;border-radius:calc(var(--u)*4);padding:calc(var(--u)*2) calc(var(--u)*8);margin-top:calc(var(--u)*-2)}
+.mk{position:relative;border-radius:calc(var(--u)*4)}.mk::after{content:"";position:absolute;inset:calc(var(--u)*-6);border:calc(var(--u)*3.5) solid var(--pin);border-radius:inherit;pointer-events:none;z-index:2}.s-box.mk{background:var(--b);color:var(--c)}.s-box.mk::after,.tabs.mk::after,.s-table td.mk::after{inset:0;border-radius:0}
+.s-table td.mk{background:var(--pinbg);color:var(--pin);font-weight:700}
+.mkl{align-self:flex-start;background:var(--pin);color:#fff;font-weight:700;border-radius:calc(var(--u)*4);padding:calc(var(--u)*2) calc(var(--u)*8);margin-top:calc(var(--u)*-2)}
 .dash{display:flex;min-height:inherit}.dash nav{width:min(calc(var(--u)*190),27%);overflow-wrap:anywhere;flex:none;background:#1b2130;color:#c6cddb;padding:calc(var(--u)*14) 0}.dash nav span{display:block;padding:calc(var(--u)*9) calc(var(--u)*16)}.dash nav .on{background:#33405c;color:#fff;font-weight:600}.dash>.bl{flex:1}
 .bar{display:flex;justify-content:space-between;padding:calc(var(--u)*12) calc(var(--u)*16);background:#fff;font-weight:700;border-bottom:calc(var(--u)*1) solid #d5dae3}.barl{position:absolute;left:calc(var(--u)*8)}.tabs.mk{position:absolute;border-radius:0}.tabs span::before{content:"";display:block;width:calc(var(--u)*18);height:calc(var(--u)*18);margin:0 auto calc(var(--u)*3);border:calc(var(--u)*2) solid;border-radius:calc(var(--u)*5)}
 .s-chart .bars{display:flex;align-items:flex-end;gap:4%;height:calc(var(--u)*190);border-bottom:calc(var(--u)*1.5) solid #8a93a5;position:relative}.s-chart .bars>div{flex:1;display:flex;flex-direction:column-reverse;height:100%;position:relative}.s-chart .x{display:flex;gap:4%;margin-top:calc(var(--u)*5)}.s-chart .x span{flex:1;text-align:center;font-size:.85em}.s-chart .key{display:flex;gap:calc(var(--u)*14);margin-bottom:calc(var(--u)*10)}.s-chart .key i,.tip i{display:inline-block;width:.75em;height:.75em;border-radius:2px;margin-right:.4em}.tip{position:absolute;top:calc(var(--u)*8);left:70%;z-index:3;background:#fff;border:calc(var(--u)*1) solid #8a93a5;border-radius:calc(var(--u)*6);padding:calc(var(--u)*8) calc(var(--u)*12);white-space:nowrap;box-shadow:0 2px 8px #0003}.tip.l{left:auto;right:70%}.tip span{display:block}.tip span:first-child{font-weight:700}
@@ -343,7 +346,7 @@ def main():
     embed(spec, base)
     title = spec["title"] if isinstance(spec["title"], str) else spec["title"][spec.get("languages", ["en"])[0]]
     js = lambda x: json.dumps(x, ensure_ascii=False).replace("<", "\\u003c")
-    out = PAGE.replace("@@TITLE@@", html.escape(title)).replace("@@KEY@@", js(title)).replace("@@SPEC@@", js(spec))
+    out = PAGE.replace("@@PIN@@", marks.hexc(marks.EXPLAIN["pin"])).replace("@@PINBG@@", "#e8effd").replace("@@TITLE@@", html.escape(title)).replace("@@KEY@@", js(title)).replace("@@SPEC@@", js(spec))
     open(sys.argv[2], "w", encoding="utf-8").write(out)
     print(f"Wrote {sys.argv[2]}: {len(spec['cases'])} cases, {len(out) // 1024} KB")
 

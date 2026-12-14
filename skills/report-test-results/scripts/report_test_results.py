@@ -65,9 +65,12 @@ Text is escaped; <strong>, <em>, <code>, <br> and <a href="http..."> are kept.
 """
 import base64, html, json, mimetypes, os, re, shutil, subprocess, sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "annotate-screen", "scripts"))
+import marks  # noqa: E402  types C and D: the VERDICT palette
+
 CSS = '''
 :root{--bg:#f3f4f8;--surface:#ffffff;--surface2:#f8f9fc;--fg:#12161d;--muted:#566070;--line:#dfe3ea;--accent:#2155d6;--accent-bg:#e8eefc;
---ok:#12703f;--ok-bg:#e3f5ea;--bad:#b42318;--bad-bg:#fdeceb;--warn:#8a5a00;--warn-bg:#fff3d3;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.05);
+--ok:@@OK@@;--ok-bg:#e3f5ea;--bad:@@BAD@@;--bad-bg:#fdeceb;--warn:#8a5a00;--warn-bg:#fff3d3;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.05);
 color-scheme:light;--display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6}
@@ -140,6 +143,7 @@ td.num{color:var(--muted);font-variant-numeric:tabular-nums}
 @media (max-width:900px){.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}thead th{position:static}}
 @media (max-width:640px){h1{font-size:27px}.fig{padding:14px}}
 '''
+CSS = CSS.replace("@@OK@@", marks.hexc(marks.VERDICT["ok"])).replace("@@BAD@@", marks.hexc(marks.VERDICT["bug"]))
 
 CLS = {"ok": "matches", "d": "differs from the source", "x": "failed", "o": "differs from the others, no source",
        "b": "blocked, partial or not run", "n": "observed without a source, or not applicable"}
@@ -309,7 +313,7 @@ BA_CSS = '''
 .ba{background:#fff;font-family:-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;color:#1f2328;padding:28px;border-radius:14px}
 .ba .ba-h{font-family:inherit;font-size:22px;line-height:1.3;font-weight:700;margin:0 0 4px;letter-spacing:0}
 .ba .sub{color:#59636e;font-size:14px;margin-bottom:18px}
-.ba .pass{display:inline-block;background:#dafbe1;color:#1a7f37;border:1px solid #aceebb;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-left:8px;vertical-align:3px}
+.ba .pass{display:inline-block;background:#dafbe1;color:@@OK@@;border:1px solid #aceebb;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-left:8px;vertical-align:3px}
 .ba table{width:100%;min-width:0;border-collapse:separate;border-spacing:0;border:1px solid #d1d9e0;border-radius:10px;overflow:hidden;font-size:15px}
 .ba thead th{position:static;background:#f6f8fa;text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#59636e;font-weight:600;padding:10px 14px;border-bottom:1px solid #d1d9e0}
 .ba tbody td{padding:14px;vertical-align:top;border-bottom:1px solid #eaeef2;line-height:1.4;background:none}
@@ -319,12 +323,13 @@ BA_CSS = '''
 .ba td.before,.ba tbody tr:hover>td.before{width:40%;background:#fff8f7}
 .ba td.after,.ba tbody tr:hover>td.after{background:#f6fef8}
 .ba .lbl{font-size:12px;font-weight:700;margin-bottom:4px;text-transform:none;letter-spacing:0}
-.ba .before .lbl{color:#cf222e}.ba .after .lbl{color:#1a7f37}
+.ba .before .lbl{color:@@BAD@@}.ba .after .lbl{color:@@OK@@}
 .ba img{display:block;max-width:100%;max-height:230px;margin-top:8px;border-radius:6px}
-.ba .before img{border:2px solid #cf222e}.ba .after img{border:2px solid #1a7f37}
+.ba .before img{border:2px solid @@BAD@@}.ba .after img{border:2px solid @@OK@@}
 .ba .scroll{overflow-x:auto}.ba .scroll table{min-width:720px}
 .ba .note{color:#59636e;font-size:13px;margin-top:12px}
 '''
+KIND_CSS, BA_CSS = [c.replace("@@OK@@", marks.hexc(marks.VERDICT["ok"])).replace("@@BAD@@", marks.hexc(marks.VERDICT["bug"])) for c in (KIND_CSS, BA_CSS)]
 PNG_CSS = "*{box-sizing:border-box}body{margin:0;background:#fff}.ba{width:1100px;border-radius:0}"
 
 

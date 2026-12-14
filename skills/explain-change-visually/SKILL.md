@@ -29,6 +29,8 @@ One page with the same screen twice, wrong beside right, and under each the data
 | Steps | The data, then the screen. One action per line; right and wrong output side by side |
 | Looks wrong, but is fine | What a tester would report by mistake |
 
+The marked element uses qa-agent-skills:annotate-screen type B (explain-change): the neutral EXPLAIN colour, never red or green, because a mark here says "this changed", not "this is a bug". The builder reads the colour from that skill. Right and wrong are said by the side headings, not by the mark.
+
 Two screenshots of the same screen in the same app: `image` frame. Otherwise draw it, with `layers` and its `zoom` when something overlaps, is cut off or moved. A wrong state that never shipped is headed "Example of a bug".
 
 ## Per platform

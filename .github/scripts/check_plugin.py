@@ -78,6 +78,30 @@ for root, _, files in os.walk(sk):
                 if old in t:
                     fails.append(f"{os.path.relpath(os.path.join(root, f), sk)}: mentions '{old}'")
 
+
+# annotation types: annotate-screen is the one source of mark colours and shapes
+ann = os.path.join(sk, "annotate-screen/scripts")
+for root, _, files in os.walk(sk):
+    for f in files:
+        p = os.path.join(root, f)
+        if not f.endswith(".py") or os.path.dirname(p) == ann or "/write-test-cases" in root:
+            continue
+        t = open(p, encoding="utf-8").read()
+        if re.search(r"\bImageDraw\b|\bImageFont\b", t):
+            fails.append(f"{os.path.relpath(p, sk)}: draws marks itself; use annotate-screen/scripts/marks.py")
+for rel in ("annotate-screen/scripts/build_tour.py", "explain-change-visually/scripts/build_visual_guide.py",
+            "report-test-results/scripts/report_test_results.py"):
+    if "import marks" not in open(os.path.join(sk, rel), encoding="utf-8").read():
+        fails.append(f"{rel}: must take its mark colours from annotate-screen/scripts/marks.py")
+for n in ("write-bug-report", "report-test-results", "explain-change-visually"):
+    if "qa-agent-skills:annotate-screen" not in open(os.path.join(sk, n, "SKILL.md"), encoding="utf-8").read():
+        fails.append(f"{n}: must name qa-agent-skills:annotate-screen as the source of its marks")
+for n in ("test-a-ticket", "verify-bug-fix"):  # they reach marks only through report-test-results and write-bug-report
+    t = open(os.path.join(sk, n, "SKILL.md"), encoding="utf-8").read()
+    for bad in ("compare_panels", "annotate_bug", "marks.py"):
+        if bad in t:
+            fails.append(f"{n}: names {bad}; go through report-test-results or write-bug-report")
+
 # versions
 pv = json.load(open(os.path.join(repo, ".claude-plugin/plugin.json")))["version"]
 mv = json.load(open(os.path.join(repo, ".claude-plugin/marketplace.json")))["plugins"][0]["version"]
@@ -124,6 +148,31 @@ with tempfile.TemporaryDirectory() as tmp:
                         os.path.join(tmp, "guide.html")], capture_output=True, text=True)
     if r.returncode or not os.path.exists(os.path.join(tmp, "guide.html")):
         fails.append(f"build_visual_guide example: {r.stdout[-300:]} {r.stderr[-300:]}")
+    # annotate-screen: type D (bug) and type C (before-after) render
+    try:
+        from PIL import Image
+        Image.new("RGB", (900, 400), (246, 247, 250)).save(os.path.join(tmp, "shot.png"))
+        json.dump({"in": "shot.png", "out": "marked.png", "marks": [
+            {"n": 1, "kind": "bug", "box": [600, 40, 880, 120], "at": [20, 20], "text": "BUG: sample",
+             "expected": "a value", "why": "a reason"},
+            {"n": 2, "kind": "fact", "box": [600, 300, 880, 380], "at": [20, 300], "text": "proof"}]},
+                  open(os.path.join(tmp, "marks.json"), "w"))
+        r = subprocess.run([sys.executable, os.path.join(ann, "annotate_bug.py"), os.path.join(tmp, "marks.json")],
+                           capture_output=True, text=True)
+        if r.returncode or not os.path.exists(os.path.join(tmp, "marked.png")):
+            fails.append(f"annotate_bug sample: {r.stdout[-200:]} {r.stderr[-200:]}")
+        r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); "
+                            "from compare_panels import panel, compose, RED, GRN; import marks; "
+                            "assert RED == marks.VERDICT['bug'] and GRN == marks.VERDICT['ok']; "
+                            "b = panel(sys.argv[2], (0, 0, 900, 400), [(10, 10, 200, 90, RED, 'x')]); "
+                            "compose(sys.argv[3], [('BEFORE', b, [(RED, 'x')]), ('AFTER', b, [(GRN, 'y')])])",
+                            os.path.join(sk, "report-test-results/scripts"), os.path.join(tmp, "shot.png"),
+                            os.path.join(tmp, "cp.png")], capture_output=True, text=True,
+                           env={**os.environ, "PYTHONPATH": ann})
+        if r.returncode or not os.path.exists(os.path.join(tmp, "cp.png")):
+            fails.append(f"compare_panels sample: {r.stderr[-300:]}")
+    except ImportError:
+        notes.append("Pillow missing: annotation samples not rendered")
     # qase converter
     qs = os.path.join(sk, "export-cases-to-qase/scripts/to_qase_csv.py")
     cases = os.path.join(tmp, "results"); os.mkdir(cases)

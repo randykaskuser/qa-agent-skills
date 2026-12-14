@@ -18,7 +18,7 @@ Plus thirteen more:
 | Skill | What it does |
 |---|---|
 | [`report-test-results`](skills/report-test-results) | One easy-to-read results page for a test run: verdict, what it was judged against, every item, the proof for each failure, what is open. A ticket test gets a fixed format: ticket cards, ticket-id tags, a before/after block of the passed checks, and an optional second language. For a verified bug fix, before/after tables per ticket plus a PNG to paste into the tracker comment. Called by `test-a-ticket`, `explore-app-without-spec`, `consistency-check` and `verify-bug-fix`; refuses a spec with a failure that has no source, date or proof |
-| [`write-bug-report`](skills/write-bug-report) | A confirmed bug to a short ticket: steps, expected, actual, cause, and marked screenshots with the page and full API URLs under each one. Sentences follow Simplified Technical English. `annotate_bug.py` draws the numbered boxes with their Expected and Why lines. Called by `test-a-ticket` |
+| [`write-bug-report`](skills/write-bug-report) | A confirmed bug to a short ticket: steps, expected, actual, cause, and marked screenshots with the page and full API URLs under each one. Sentences follow Simplified Technical English. annotate-screen (type D) draws the numbered boxes with their Expected and Why lines. Called by `test-a-ticket` |
 | [`export-cases-to-qase`](skills/export-cases-to-qase) | Markdown test cases (from `write-test-cases` or `explore-app-without-spec`) to one CSV Qase imports: Qase's own headers or a real export as template, suites first, every dropped column named |
 | [`automate-ticket-in-batches`](skills/automate-ticket-in-batches) | Autonomous iterative test-automation loop across navigation sections: live visual inspection, catalogue gap analysis, 100% P0/P1 coverage, 1 MR per section, subagent code review, live execution, zero leftovers, and Linear reporting |
 | [`automation-architecture`](skills/automation-architecture) | Principal-SDET partner for Playwright automation: requirements analysis, web/api/mobile monorepo layout with a shared core, flat POMs, `APIRequestContext`, test plans, production-readiness review |
@@ -28,7 +28,7 @@ Plus thirteen more:
 | [`write-ugc-video-ad`](skills/write-ugc-video-ad) | Short-form video ad scripts (TikTok, Reels, Shorts) tuned for Google Flow / Veo 3 |
 | [`find-repo-gaps`](skills/find-repo-gaps) | Answers "what's missing in this repo?": five scanners (unfinished work, dead ends, recent-commit loose ends, resilience, test gaps), a noise filter, ICE-ranked top five with `path:line` evidence, and grounded feature suggestions. Report only, no code changes |
 | [`explain-change-visually`](skills/explain-change-visually) | Someone has to understand or hand-check a fix: one page with the screen before and after side by side (website, mobile app or dashboard), the API line each version reads, the steps to check it, and what looks wrong but is fine. Draws the screens from a JSON spec; refuses a spec with a missing case, mark or translation |
-| [`annotate-screen`](skills/annotate-screen) | Before you change a screen: real screenshots of its key states with numbered pins, every control and its choices, the rough edges ranked, and a map of the source files, as one HTML page |
+| [`annotate-screen`](skills/annotate-screen) | Before you change a screen: real screenshots of its key states with numbered pins, every control and its choices, the rough edges ranked, and a map of the source files, as one HTML page. Also the one source of every screenshot mark: four types (A screen-tour, B explain-change, C before-after, D bug), used by `explain-change-visually`, `report-test-results` and `write-bug-report` |
 | [`design-tests-for-new-app`](skills/design-tests-for-new-app) | A new app version or big feature set, from tickets to test design: today-vs-new comparison with a four-bucket case split, strategy and test plan, catalogue cases traced to ticket lines, fresh AC and edge-case reviewer passes, one blocked conflict ticket, one edited-in-place comment per ticket, a coverage page, and cases marked for automation. Resumes or repairs an earlier pass instead of redoing it |
 
 Nothing here is tied to a company, a product, or a specific tracker. Ticket and code-review
@@ -198,6 +198,20 @@ python skills/annotate-screen/scripts/build_tour.py tour.json screen-tour.html
 
 The spec format is in `SKILL.md`. Images are embedded, so the page is one file you can send.
 Cropping needs Pillow; without it the full screenshots are embedded and the pins still line up.
+
+### Annotation types
+
+annotate-screen owns every mark drawn on a screenshot. `scripts/marks.py` holds two palettes, and no other
+skill draws marks or keeps mark colours of its own (`check_plugin.py` fails if one does).
+
+| Type | Mark says | Palette | Called from |
+|---|---|---|---|
+| A. screen-tour | "this part is X" | EXPLAIN (accent, amber rough edges) | annotate-screen |
+| B. explain-change | "this changed", no verdict | EXPLAIN, never red or green | explain-change-visually |
+| C. before-after | Before wrong, After right | VERDICT (red, green) | report-test-results |
+| D. bug | the bug, Expected, Why | VERDICT (red, blue proof, green reference) | write-bug-report, report-test-results |
+
+test-a-ticket and verify-bug-fix reach the marks only through report-test-results and write-bug-report.
 
 ### Test prompts
 

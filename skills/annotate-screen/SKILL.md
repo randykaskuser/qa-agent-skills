@@ -1,16 +1,15 @@
 ---
 name: annotate-screen
 description: >
-  Produce an annotated visual overview of one screen or feature of a web app (or the web part of
-  an Electron app) — real screenshots of its key states with numbered pins on every part, a table
-  of every control and its choices, the rough edges ranked worst first, and a map of the source
-  files behind it — as one self-contained HTML page. Use whenever someone wants to see, understand
-  or plan a change to an existing screen before touching it: "screenshot the settings page",
-  "show me what the editor's overlay tab looks like", "I want to redesign X, give me context on its
-  layout", "what's on this screen and where is it in the code?", "walkthrough of this feature's UI", or a screen name plus "design" or "layout". Also use when a
-  previous answer described a UI in text and the user asks for something they can see. Not for
-  testing behaviour or writing test cases (use explore-app-without-spec or test-a-ticket), and
-  not for fully native desktop or mobile apps. Triggers on non-English phrasing too.
+  Use when someone wants to see, understand or plan a change to an existing screen of a web app (or
+  the web part of an Electron app) before touching it: "screenshot the settings page", "show me what
+  the editor's overlay tab looks like", "I want to redesign X, give me context on its layout", "what's
+  on this screen and where is it in the code?", "walkthrough of this feature's UI", or a screen name
+  plus "design" or "layout". Also use when a previous answer described a UI in text and the user asks
+  for something they can see, and whenever another QA skill must mark a screenshot: a bug, a
+  before/after pair, or a change being explained. Not for testing behaviour or writing test cases
+  (use explore-app-without-spec or test-a-ticket), and not for fully native desktop or mobile apps.
+  Triggers on non-English phrasing too.
 license: "MIT"
 ---
 
@@ -21,6 +20,24 @@ what each part does, what is awkward about it today, and which files to open. Th
 deliverable. A text description of a UI is not a substitute, because layout problems (a panel
 below the fold, an orphaned grid cell, a control far from the one it depends on) are only obvious
 when seen.
+
+## Annotation types: the source of truth for every mark
+
+Every mark on a qa-agent-skills screenshot comes from this skill. `scripts/marks.py` holds the colours and
+shapes; no other skill draws marks or keeps mark colours of its own. Pick the type by what the mark says:
+
+| Type | The mark says | Palette | Drawn by | Called from |
+|---|---|---|---|---|
+| **A. screen-tour** | "this part is X" | EXPLAIN: accent pins, amber `!` for rough edges | `scripts/build_tour.py` | this skill |
+| **B. explain-change** | "this changed", with no verdict | EXPLAIN: accent outline and label, never red or green | `marks.EXPLAIN`, read by explain-change-visually's page builder | qa-agent-skills:explain-change-visually |
+| **C. before-after** | Before was wrong, After is right | VERDICT: red Before, green After | `scripts/compare_panels.py` (`panel`, `compose`, `RED`, `GRN`) and the results page frames | qa-agent-skills:report-test-results |
+| **D. bug** | "this is the bug", what was expected, why | VERDICT: red BUG with Expected and Why, blue proof, green reference | `scripts/annotate_bug.py marks.json` (`--help` shows the format) | qa-agent-skills:write-bug-report and qa-agent-skills:report-test-results |
+
+- **VERDICT** (types C and D): red `bug` fails or differs from its source, green `ok` passes, matches or is fixed, blue `fact` proves the verdict, amber `odd` differs with no source. Not every red is a bug: a Before that the fix corrected is red too.
+- **EXPLAIN** (types A and B): no verdict, so no red and no green.
+- **One bug, one look:** a bug marked for the results page and the same bug in its ticket are both type D, so they match.
+- Other skills reach this one only through the skills in "Called from". test-a-ticket and verify-bug-fix go through report-test-results and write-bug-report; they draw nothing themselves.
+- To change how a mark looks, change `scripts/marks.py`. Every skill follows.
 
 ## What the finished page contains
 

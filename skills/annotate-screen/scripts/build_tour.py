@@ -23,12 +23,15 @@ import mimetypes
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import marks  # noqa: E402  the one source of mark colours
+
 try:
     from PIL import Image  # type: ignore
 except ImportError:  # pragma: no cover - exercised only where Pillow is missing
     Image = None
 
-DEFAULT_ACCENT = "#2F6FEB"
+DEFAULT_ACCENT = marks.hexc(marks.EXPLAIN["pin"])  # type A uses the EXPLAIN palette
 MAX_PINS = 10  # per shot, parts and rough edges together
 
 
@@ -169,6 +172,7 @@ def build(spec: dict, base: Path) -> str:
         heading=esc(spec.get("heading", spec.get("title", "UI Tour"))),
         intro=esc(spec.get("intro", "")),
         accent=esc(accent),
+        warn=marks.hexc(marks.EXPLAIN["issue"]),
         body="".join(shots_html) + controls_html + issues_html + code_html,
         footer=footer,
     )
@@ -182,7 +186,7 @@ TEMPLATE = """<meta charset="utf-8">
 /* Layout: annotated screenshots first, then the control reference, rough edges and code map. */
 :root {{
   --bg: #F5F6F8; --surface: #FFFFFF; --line: #D9DDE3; --fg: #15181D; --muted: #5B6270;
-  --accent: {accent}; --accent-ink: #FFFFFF; --warn: #D98400; --warn-ink: #1A1100;
+  --accent: {accent}; --accent-ink: #FFFFFF; --warn: {warn}; --warn-ink: #1A1100;
   --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
 }}

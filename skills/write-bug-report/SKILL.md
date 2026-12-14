@@ -76,7 +76,7 @@ Mark every screenshot before it goes in the ticket. Each mark is a numbered box 
 
 Under each red caption add two smaller lines: `Expected: <literal value>` and `Why: <cause in one line>`. Leave out `Why` when the cause is unknown. The same spot has the same number on both screenshots.
 
-`scripts/annotate_bug.py` draws all of this from a JSON file (`--help` shows the format). Open each result. Check that every caption is true for the pixels in its box and that no mark hides a value.
+**REQUIRED SUB-SKILL:** mark them with qa-agent-skills:annotate-screen, type D (bug): `python3 ${CLAUDE_PLUGIN_ROOT}/skills/annotate-screen/scripts/annotate_bug.py marks.json` (`--help` shows the format). That skill owns the colours and shapes, so the same bug looks the same here and on a results page. Open each result. Check that every caption is true for the pixels in its box and that no mark hides a value.
 
 ## Filing
 
