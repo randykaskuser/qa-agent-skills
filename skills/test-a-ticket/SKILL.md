@@ -156,7 +156,7 @@ Read the running code before guessing: find endpoints and logic in the loaded JS
 
 ### Evidence for every bug: a repro card
 
-A developer must be able to reproduce from the card alone. Use the repro card in `references/templates.md`. When a bug is confirmed, reproduce it once more in a browser that can **save screenshots to disk**, and attach the file to the ticket comment or bug. If no such browser is available, the card must still include the exact URL, test-data ID, numbered steps and the literal request/response. **Never report a bug with only a description.**
+A developer must be able to reproduce from the card alone. Use the repro card in `references/templates.md`. When a bug is confirmed, reproduce it once more in a browser that can **save screenshots to disk**, and attach the file to the ticket comment or bug. Do not mark it yourself: write-bug-report (the bug ticket) and report-test-results (the results page) mark it with annotate-screen type D, so it looks the same in both. If no such browser is available, the card must still include the exact URL, test-data ID, numbered steps and the literal request/response. **Never report a bug with only a description.**
 
 ## Phase 8: Report
 
