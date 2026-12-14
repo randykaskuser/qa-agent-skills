@@ -6,7 +6,8 @@
 Checks each SKILL.md (name matches folder, description <= 1024 chars and free of < >, every
 qa-agent-skills:<skill>, skills/<skill>/ and references/ / scripts/ path it mentions exists, no
 old skill names), versions in plugin.json and marketplace.json match, README lists every skill,
-every script compiles, the report example builds with --png (needs Pillow and Chrome), and the
+every script compiles, the report example builds with --png (needs Pillow and Chrome) and passes its
+ticket-format tests, and the
 Qase converter runs. Exit code 1 on any failure.
 """
 import json, os, re, subprocess, sys, tempfile
@@ -113,6 +114,10 @@ with tempfile.TemporaryDirectory() as tmp:
         fails.append(f"report_test_results example: {r.stdout[-300:]} {r.stderr[-300:]}")
     elif not any(f.endswith("-before-after.png") for f in os.listdir(tmp)):
         fails.append("report_test_results --png wrote no PNG")
+    # report-test-results: ticket-format tests (example in two languages, refusals)
+    r = subprocess.run([sys.executable, os.path.join(rs, "test_report_test_results.py")], capture_output=True, text=True)
+    if r.returncode:
+        fails.append(f"test_report_test_results: {r.stderr[-400:]}")
     # explain-change-visually example
     vg = os.path.join(sk, "explain-change-visually/scripts")
     r = subprocess.run([sys.executable, os.path.join(vg, "build_visual_guide.py"), os.path.join(vg, "spec.example.json"),

@@ -1,0 +1,296 @@
+{
+  "run": "ticket",
+  "language": "Bahasa Indonesia",
+  "title": "SHOP-28 dan SHOP-31: hasil QA di staging",
+  "eyebrow": "SHOP-28 · SHOP-31 · Checkout · web !512, !514",
+  "lead": "<strong>Belum siap: 3 dari 5 cek lolos, 1 gagal, 1 tidak dijalankan.</strong> Anda memutuskan: setujui usulan bug untuk kode diskon; cek iOS menunggu build uji. Staging, build 2.4.1, 19 Nov 2026.",
+  "tickets": [
+    {
+      "id": "SHOP-28",
+      "title": "Saved address keeps the postcode",
+      "note": "In QA. Fix: web !512, live on staging.",
+      "url": "https://tracker.example/SHOP-28"
+    },
+    {
+      "id": "SHOP-31",
+      "title": "Clearing the discount code removes it from the order",
+      "note": "In QA. Fix: web !514, live on staging.",
+      "url": "https://tracker.example/SHOP-31"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Cek lolos",
+      "count": "ok"
+    },
+    {
+      "label": "Cek gagal",
+      "count": "x"
+    },
+    {
+      "label": "Tidak dijalankan",
+      "count": "b",
+      "note": "iOS: belum ada build uji"
+    },
+    {
+      "label": "Cek SHOP-28",
+      "value": "3"
+    },
+    {
+      "label": "Cek SHOP-31",
+      "value": "1",
+      "note": "ditambah 1 cek regresi"
+    }
+  ],
+  "rule": {
+    "title": "Dinilai berdasarkan",
+    "items": [
+      "Kriteria penerimaan di SHOP-28 dan SHOP-31",
+      "Request dan response di staging"
+    ]
+  },
+  "columns": [
+    "Hasil di staging"
+  ],
+  "headings": {
+    "rows": "Semua cek",
+    "retest": "Sebelum dan sesudah",
+    "figures": "Bukti"
+  },
+  "rows": [
+    {
+      "item": "Buka lagi alamat yang tersimpan",
+      "expected": "Kode pos tetap ada",
+      "cells": [
+        [
+          "ok",
+          "Kode pos 10115 tetap"
+        ]
+      ],
+      "kind": "change",
+      "kind_label": "SHOP-28",
+      "links": [
+        [
+          "Dashboard",
+          "https://staging.shop.example/admin/addresses/12"
+        ],
+        [
+          "Web",
+          "https://staging.shop.example/addresses/12"
+        ]
+      ]
+    },
+    {
+      "item": "Halaman pesanan menampilkan label tersimpan",
+      "expected": "Label yang diketik pembeli",
+      "cells": [
+        [
+          "ok",
+          "Menampilkan “Home”"
+        ]
+      ],
+      "kind": "change",
+      "kind_label": "SHOP-28",
+      "links": [
+        [
+          "Web",
+          "https://staging.shop.example/orders/8841"
+        ]
+      ]
+    },
+    {
+      "item": "Simpan tanpa perubahan",
+      "expected": "Kode pos tersimpan dikirim lagi",
+      "cells": [
+        [
+          "ok",
+          "PATCH mengirim kode pos 10115"
+        ]
+      ],
+      "kind": "change",
+      "kind_label": "SHOP-28",
+      "links": [
+        [
+          "Dashboard",
+          "https://staging.shop.example/admin/addresses/12"
+        ]
+      ]
+    },
+    {
+      "item": "Hapus kode diskon",
+      "expected": "Kolom kosong, total tanpa diskon",
+      "cells": [
+        [
+          "x",
+          "Kode lama SAVE10 kembali setelah reload"
+        ]
+      ],
+      "source": "SHOP-31 AC3",
+      "ticket": "proposed",
+      "kind": "change",
+      "kind_label": "SHOP-31",
+      "links": [
+        [
+          "Dashboard",
+          "https://staging.shop.example/admin/orders/8841"
+        ]
+      ]
+    },
+    {
+      "item": "Total pesanan di aplikasi iOS",
+      "expected": "$51.25, sama seperti di web",
+      "cells": [
+        [
+          "b",
+          "Tidak dijalankan: belum ada build uji"
+        ]
+      ],
+      "kind": "regression",
+      "links": [
+        [
+          "Web",
+          "https://staging.shop.example/orders/8841"
+        ]
+      ]
+    }
+  ],
+  "retest": [
+    {
+      "id": "SHOP-28",
+      "title": "Alamat tersimpan menyimpan kode pos: cek yang lolos",
+      "sub": "Staging, build 2.4.1, 19 Nov 2026. Sebelum = screenshot developer dari build lama (komentar SHOP-28). Sesudah = staging hari ini, alamat yang sama.",
+      "comment": "Lolos di staging 2.4.1: kode pos dan label tetap setelah disimpan dan dibuka lagi.",
+      "checks": [
+        {
+          "check": "Buka lagi alamat tersimpan",
+          "before": "Kolom kode pos kosong",
+          "before_image": "example/before-postcode.png",
+          "after": "Kode pos 10115 tetap",
+          "after_image": "example/after-postcode.png",
+          "kind": "change",
+          "kind_label": "SHOP-28",
+          "links": [
+            [
+              "Web",
+              "https://staging.shop.example/addresses/12"
+            ]
+          ]
+        },
+        {
+          "check": "Label di halaman pesanan",
+          "before": "Label kembali ke “Address 1”",
+          "after": "Menampilkan label tersimpan",
+          "after_image": "example/after-label.png",
+          "kind": "change",
+          "kind_label": "SHOP-28",
+          "links": [
+            [
+              "Web",
+              "https://staging.shop.example/orders/8841"
+            ]
+          ]
+        },
+        {
+          "check": "Simpan tanpa perubahan",
+          "before": "PATCH mengirim postcode: null",
+          "after": "PATCH mengirim kode pos tersimpan",
+          "kind": "change",
+          "kind_label": "SHOP-28",
+          "links": [
+            [
+              "Dashboard",
+              "https://staging.shop.example/admin/addresses/12"
+            ]
+          ]
+        }
+      ],
+      "pill": "3 cek lolos"
+    }
+  ],
+  "figures": [
+    {
+      "title": "Kode diskon kembali setelah dihapus",
+      "severity": "High",
+      "why": "Request hapus tidak mengirim nilai, jadi kode lama tetap.",
+      "tested": [
+        "[QA] order 8841"
+      ],
+      "steps": [
+        "Buka pesanan 8841",
+        "Kosongkan kolom diskon",
+        "Simpan dan reload"
+      ],
+      "expected": "Kolom kosong, total tanpa diskon",
+      "actual": "Kode SAVE10 kembali",
+      "evidence": [
+        "PATCH /api/orders/8841 {\"note\":\"\"} -> 200",
+        "GET /api/orders/8841 -> {\"discount\":\"SAVE10\"}"
+      ],
+      "date": "19 Nov 2026, staging 2.4.1",
+      "kind": "change",
+      "kind_label": "SHOP-31"
+    }
+  ],
+  "table": {
+    "heading": "Data uji",
+    "columns": [
+      "Data",
+      "Kondisi akhir"
+    ],
+    "rows": [
+      [
+        "[QA] order 8841",
+        "tersembunyi, diskon SAVE10"
+      ],
+      [
+        "[QA] address 12",
+        "kode pos 10115, label Home"
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "heading": "Cara menyiapkan data uji ini",
+      "collapsed": true,
+      "parts": [
+        {
+          "heading": "1. Buat pesanan",
+          "text": "Admin › Orders › New order: <a href=\"https://staging.shop.example/admin/orders/new\">buka formulir</a>",
+          "table": {
+            "columns": [
+              "Kolom",
+              "Nilai"
+            ],
+            "rows": [
+              [
+                "Customer",
+                "[QA] buyer"
+              ],
+              [
+                "Discount code",
+                "SAVE10"
+              ],
+              [
+                "Delivery date",
+                "besok"
+              ]
+            ]
+          },
+          "note": "Beri nama [QA] agar mudah dicari dan dibersihkan."
+        },
+        {
+          "heading": "2. Simpan alamat",
+          "steps": [
+            "Buka alamat [QA] buyer",
+            "Tambahkan kode pos 10115, label Home",
+            "Simpan"
+          ]
+        }
+      ]
+    }
+  ],
+  "open": [
+    "<strong>Bug kode diskon:</strong> setujui usulan bug untuk SHOP-31 (product owner).",
+    "<strong>Total iOS:</strong> jalankan setelah build uji tersedia (tim iOS)."
+  ]
+}

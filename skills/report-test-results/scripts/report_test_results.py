@@ -17,6 +17,10 @@ Spec (* = required):
   title*, lead* (verdict first), eyebrow
   run           ticket | comparison | permission | exploration: sets the legend wording
                 (ticket: passed / failed / blocked or not run). Default: comparison.
+                A ticket run must have the ticket-test format or nothing is written:
+                tickets, kind_label (the ticket id) on every change row and check,
+                and retest for the checks that passed (or no_retest: "<why>"). Its headings default to
+                "All checks" and "Before and after"; name the column "Seen on <env>".
   columns*      what is compared: platforms, environments, users, layers, or ["Result"]
                 ("platforms" also works)
   rows*         [{item*, cells*: [[cls, text], ...] one per column, expected, source, ticket, kind, links}]
@@ -39,6 +43,7 @@ Spec (* = required):
   table         {heading, columns[], rows[[...]], links[[[label, url], ...] per row]}: everything that was tested
   language      label of this spec's language for the --alt switch, e.g. "English"
   no_setup      on a ticket run without a setup guide: why there is none, e.g. "read-only: existing records only"
+  no_retest     on a ticket run without retest: why, e.g. "API only: no check has a screen" or "no change check passed"
   open          [text]: every action or decision, each with who: dev questions, proposed standards, blocked items, test data left behind
   sections      [{heading*, text, items[], table: {columns[], rows[[...]]}, parts, collapsed}]: anything else the reader needs, before open;
                 parts: [{heading, text, table, steps[], note}] sub-blocks with their own h3 (a how-to, a setup guide);
@@ -51,6 +56,7 @@ Spec (* = required):
 Fix retest (before/after) — add retest; title, lead, columns and rows may then be left out:
   retest        [{id*, title* (one line), sub* (environment, date, viewer/event timezones when they matter),
                   comment (the one-line tracker comment that goes with the PNG),
+                  pill (header pill text; default "QA passed", or "<n> checks passed" on a ticket run, which shows only the passed checks),
                   checks*: [{check*, before*, after*, before_image, after_image, kind, links}]}]
                 before_image: crop of the original bug-report proof (red border); after_image: crop of the retest (green border)
                 for passed retests only; a fix that still fails gets a repro card (see verify-bug-fix)
@@ -170,7 +176,7 @@ def plain(text):
 
 def check(spec, base):
     errs = check_retest(spec, base)
-    if spec.get("retest") and not spec.get("rows"):
+    if spec.get("retest") and not spec.get("rows") and spec.get("run") != "ticket":
         return errs
     errs += [f"missing: {k}" for k in ("title", "lead", "columns", "rows") if not spec.get(k)]
     cols = spec.get("columns") or []
@@ -230,6 +236,7 @@ def check(spec, base):
         if not guide and not str(spec.get("no_setup", "")).strip():
             errs.append("a ticket run tells the reader how to set up its test data again: a section with collapsed: true and parts "
                         "(page and link, each field's value, publish steps), or no_setup: \"<why>\" when the run only read existing data")
+        errs += ticket_format(spec, items)
         for name, o in items:
             if o.get("kind") not in KINDS:
                 errs.append(f"{name}: a ticket run says on every row and check whether it is the ticket's change or a regression: kind change|regression")
@@ -240,6 +247,20 @@ def check(spec, base):
             errs.append(f"stat {s.get('label')}: unknown count {s['count']}")
         elif "count" not in s and "value" not in s:
             errs.append(f"stat {s.get('label')}: needs value or count")
+    return errs
+
+
+def ticket_format(spec, items):
+    """The ticket-test page format: ticket cards, ticket-id tags, a before/after block of the passed checks."""
+    errs = []
+    if not spec.get("tickets"):
+        errs.append("a ticket run starts with the ticket cards: tickets [{id, title, note, url}], one per ticket tested")
+    for name, o in items:
+        if o.get("kind") == "change" and not str(o.get("kind_label", "")).strip():
+            errs.append(f"{name}: a change item names its ticket in the tag: kind_label \"<ticket id>\", e.g. \"ABC-12\"")
+    if not spec.get("retest") and not str(spec.get("no_retest", "")).strip():
+        errs.append("a ticket run shows the checks that passed as Before and After: retest [{id, title, sub, checks}] with tight crops, "
+                    "or no_retest: \"<why>\" when no passed check has a screen (an API-only run) or no change check passed")
     return errs
 
 
@@ -345,7 +366,15 @@ def check_retest(spec, base):
     return errs
 
 
-def before_after(t, base, level=1, lazy=False):
+def pill_text(t, ticket_run=False):
+    """The header pill: what passed. A ticket run shows only its passed checks, so the pill counts them, not the ticket."""
+    if t.get("pill"):
+        return t["pill"]
+    n = len(t.get("checks") or [])
+    return f"{n} check{'s' if n != 1 else ''} passed" if ticket_run else "QA passed"
+
+
+def before_after(t, base, level=1, lazy=False, ticket_run=False):
     def cell(side, label, c):
         img = c.get(f"{side}_image")
         alt = f'{label.title().rstrip(" ✓")}: {plain(c["check"])}. {plain(c[side])}'
@@ -357,7 +386,7 @@ def before_after(t, base, level=1, lazy=False):
     trs = "".join(f'<tr><td class="check">{kind_tag(c)}{rich(c["check"])}{links_html(c.get("links"))}</td>{cell("before", "BEFORE", c)}{cell("after", "AFTER ✓", c)}</tr>'
                   for c in t["checks"])
     note = f'<p class="note">Comment: {rich(t["comment"])}</p>' if t.get("comment") else ""
-    return (f'<div class="ba" id="{html.escape(t["id"])}"><h{level} class="ba-h">{rich(t["id"])}: {rich(t["title"])}<span class="pass">QA passed</span></h{level}>'
+    return (f'<div class="ba" id="{html.escape(t["id"])}"><h{level} class="ba-h">{rich(t["id"])}: {rich(t["title"])}<span class="pass">{rich(pill_text(t, ticket_run))}</span></h{level}>'
             f'<div class="sub">{rich(t["sub"])}</div><div class="scroll"><table><thead><tr><th>Check</th><th>Before</th><th>After</th></tr></thead>'
             f'<tbody>{trs}</tbody></table></div>{note}</div>')
 
@@ -369,7 +398,7 @@ def chrome():
     return next((p for p in found if p and os.path.exists(p)), None)
 
 
-def export_png(t, base, out_dir):
+def export_png(t, base, out_dir, ticket_run=False):
     """One light-theme PNG per ticket for a tracker comment; the HTML it was rendered from is kept beside it."""
     from PIL import Image, ImageChops
     exe = chrome()
@@ -377,7 +406,7 @@ def export_png(t, base, out_dir):
         sys.exit("--png needs Chrome or Chromium; set CHROME to its path")
     stem = os.path.join(out_dir, re.sub(r"[^\w.-]+", "-", t["id"]) + "-before-after")
     doc = (f'<!doctype html><meta charset="utf-8"><title>{html.escape(t["id"])}</title>'
-           f'<style>{KIND_CSS}{BA_CSS}{PNG_CSS}</style>{before_after({**t, "comment": ""}, base)}')
+           f'<style>{KIND_CSS}{BA_CSS}{PNG_CSS}</style>{before_after({**t, "comment": ""}, base, ticket_run=ticket_run)}')
     with open(stem + ".html", "w", encoding="utf-8") as fh:
         fh.write(doc)
     subprocess.run([exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
@@ -441,7 +470,9 @@ def build(spec, base):
         spec.setdefault("title", "Fix retest: " + ", ".join(t["id"] for t in retest))
         spec.setdefault("lead", f"<strong>{len(retest)} fix{'es' if len(retest) > 1 else ''} retested.</strong> "
                         + " · ".join(f'{t["id"]}: QA passed' for t in retest))
-    h = {"tickets": "Tickets", "rows": "Results", "retest": "Before / after", "figures": "Proof", "open": "Open items",
+    ticket_run = spec.get("run") == "ticket"
+    h = {"tickets": "Tickets", "rows": "All checks" if ticket_run else "Results",
+         "retest": "Before and after" if ticket_run else "Before / after", "figures": "Proof", "open": "Open items",
          **(spec.get("headings") or {})}
     parts, nav = [], [("summary", "Summary")]
 
@@ -469,7 +500,7 @@ def build(spec, base):
     if rows:
         add("results", h["rows"], f'<div class="legend">{legend}</div><div class="tbl"><table{narrow}><thead><tr><th>Item</th>{head}</tr></thead><tbody>{trs}</tbody></table></div>')
     if retest:
-        add("retest", h["retest"], '<p class="muted">Click an image to enlarge it.</p><div class="figs">' + "".join(f'<div class="card">{before_after(t, base, 3, True)}</div>' for t in retest) + "</div>")
+        add("retest", h["retest"], '<p class="muted">Click an image to enlarge it.</p><div class="figs">' + "".join(f'<div class="card">{before_after(t, base, 3, True, spec.get("run") == "ticket")}</div>' for t in retest) + "</div>")
     if spec.get("figures"):
         add("proof", h["figures"], '<p class="muted">Click an image to enlarge it.</p><div class="figs">'
             + "".join(figure(n, f, cols, base) for n, f in enumerate(spec["figures"], 1)) + "</div>")
@@ -612,7 +643,7 @@ def main():
         if not spec.get("retest"):
             sys.exit("--png exports retest tickets; this spec has none")
         for t in spec["retest"]:
-            print("wrote", export_png(t, base, os.path.dirname(os.path.abspath(sys.argv[2]))), "| comment:", t.get("comment", ""))
+            print("wrote", export_png(t, base, os.path.dirname(os.path.abspath(sys.argv[2])), spec.get("run") == "ticket"), "| comment:", t.get("comment", ""))
 
 
 if __name__ == "__main__":
