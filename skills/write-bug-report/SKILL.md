@@ -20,7 +20,8 @@ Title: `[BUG] <where>: <what the user sees> (<cause, if proven>)`. The body is e
 
 ```markdown
 **Steps**
-1. <open, click or type: one action per step, with the record name and ID>
+1. Open [<section › page › record name>](<full page URL>) (ID <id>). Record deleted after the test: link its list page
+2. <click or type: one action per step, with the record name and ID>
 
 **Expected** (<source: ticket or spec ID, screenshot 2>)
 - <what the screen shows, literal values>
@@ -90,3 +91,4 @@ Under each red caption add two smaller lines: `Expected: <literal value>` and `W
 |---|---|
 | The reference record is in another state, such as a skipped job | Use one in the same state as the broken record |
 | Two bugs in one ticket | One ticket per bug |
+| Step 1 names the page in words, and its URL is only under Evidence | Link the page in step 1: `Open [Imports › RSS feeds › Feed 03](<page URL>) (ID 6)` |
