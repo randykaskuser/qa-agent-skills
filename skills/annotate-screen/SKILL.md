@@ -30,13 +30,13 @@ shapes; no other skill draws marks or keeps mark colours of its own. Pick the ty
 |---|---|---|---|---|
 | **A. screen-tour** | "this part is X" | EXPLAIN: accent pins, amber `!` for rough edges | `scripts/build_tour.py` | this skill |
 | **B. explain-change** | "this changed", with no verdict | EXPLAIN: accent outline and label, never red or green | `marks.EXPLAIN`, read by explain-change-visually's page builder | qa-agent-skills:explain-change-visually |
-| **C. before-after** | Before was wrong, After is right | VERDICT: red Before, green After | `scripts/compare_panels.py` (`panel`, `compose`, `RED`, `GRN`) and the results page frames | qa-agent-skills:report-test-results |
-| **D. bug** | "this is the bug", what was expected, why | VERDICT: red BUG with Expected and Why, blue proof, green reference | `scripts/annotate_bug.py marks.json` (`--help` shows the format) | qa-agent-skills:write-bug-report and qa-agent-skills:report-test-results |
+| **C. before-after** | Before was wrong, After is right | VERDICT: red Before, green After | `scripts/compare_panels.py` (`panel`, `compose`, `RED`, `GRN`) and the results page frames | qa-agent-skills:report-test-results and qa-agent-skills:write-ticket-comment |
+| **D. bug** | "this is the bug", what was expected, why | VERDICT: red BUG with Expected and Why, blue proof, green reference | `scripts/annotate_bug.py marks.json` (`--help` shows the format) | qa-agent-skills:write-bug-report, qa-agent-skills:report-test-results and qa-agent-skills:write-ticket-comment |
 
 - **VERDICT** (types C and D): red `bug` fails or differs from its source, green `ok` passes, matches or is fixed, blue `fact` proves the verdict, amber `odd` differs with no source. Not every red is a bug: a Before that the fix corrected is red too.
 - **EXPLAIN** (types A and B): no verdict, so no red and no green.
 - **One bug, one look:** a bug marked for the results page and the same bug in its ticket are both type D, so they match.
-- Other skills reach this one only through the skills in "Called from". test-a-ticket and verify-bug-fix go through report-test-results and write-bug-report; they draw nothing themselves.
+- Other skills reach this one only through the skills in "Called from". test-a-ticket and verify-bug-fix go through report-test-results, write-bug-report and write-ticket-comment; they draw nothing themselves.
 - To change how a mark looks, change `scripts/marks.py`. Every skill follows.
 
 ## What the finished page contains

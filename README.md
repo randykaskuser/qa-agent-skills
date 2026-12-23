@@ -9,16 +9,17 @@ The core is five skills, covering the situations QA actually shows up in:
 |---|---|---|
 | [`test-a-ticket`](skills/test-a-ticket) | There **is** a ticket and a code change to verify | A QA ticket, a test run against live environments, one results comment with reproducible bug reports |
 | [`explore-app-without-spec`](skills/explore-app-without-spec) | There is **no** spec — just a URL | An observed-behaviour spec → test cases → Qase-importable CSV |
-| [`verify-bug-fix`](skills/verify-bug-fix) | A reported bug is marked **fixed** and needs retesting | One verdict per ticket: a before/after PNG with a one-line "QA passed" comment, or a repro card and a proposal to reopen |
+| [`verify-bug-fix`](skills/verify-bug-fix) | A reported bug is marked **fixed** and needs retesting | One verdict per ticket: a before/after PNG in a "Fixed" comment, or a repro card and a proposal to reopen |
 | [`consistency-check`](skills/consistency-check) | The same flow must match across web, Android, iOS or builds, or the steps of one app must share one layout | Marked side-by-side screenshots judged against a named source of truth, then bugs per platform |
 | [`write-test-cases`](skills/write-test-cases) | There **is** a spec, user story, or acceptance criteria — and you want test cases from it | Review-ready test cases, a TestRail/Qase/Zephyr-ready export, and a Postman collection when the spec describes an API |
 
-Plus thirteen more:
+Plus fourteen more:
 
 | Skill | What it does |
 |---|---|
 | [`report-test-results`](skills/report-test-results) | One easy-to-read results page for a test run: verdict, what it was judged against, every item, the proof for each failure, what is open. A ticket test gets a fixed format: ticket cards, ticket-id tags, a before/after block of the passed checks, and an optional second language. For a verified bug fix, before/after tables per ticket plus a PNG to paste into the tracker comment. Called by `test-a-ticket`, `explore-app-without-spec`, `consistency-check` and `verify-bug-fix`; refuses a spec with a failure that has no source, date or proof |
 | [`write-bug-report`](skills/write-bug-report) | A confirmed bug to a short ticket: steps, expected, actual, cause, and marked screenshots with the page and full API URLs under each one. Sentences follow Simplified Technical English. annotate-screen (type D) draws the numbered boxes with their Expected and Why lines. Called by `test-a-ticket` |
+| [`write-ticket-comment`](skills/write-ticket-comment) | The one format for every QA comment on a ticket: verdict first, one ✅ ❌ or ⚠️ bullet per app or page, links behind words, a real mention for the person who must answer, and screenshots marked by `annotate-screen`. Called by `test-a-ticket`, `verify-bug-fix`, `report-test-results`, `design-tests-for-new-app` and `automate-ticket-in-batches` |
 | [`export-cases-to-qase`](skills/export-cases-to-qase) | Markdown test cases (from `write-test-cases` or `explore-app-without-spec`) to one CSV Qase imports: Qase's own headers or a real export as template, suites first, every dropped column named |
 | [`automate-ticket-in-batches`](skills/automate-ticket-in-batches) | Autonomous iterative test-automation loop across navigation sections: live visual inspection, catalogue gap analysis, 100% P0/P1 coverage, 1 MR per section, subagent code review, live execution, zero leftovers, and Linear reporting |
 | [`automation-architecture`](skills/automation-architecture) | Principal-SDET partner for Playwright automation: requirements analysis, web/api/mobile monorepo layout with a shared core, flat POMs, `APIRequestContext`, test plans, production-readiness review |
@@ -140,6 +141,7 @@ Test design done, cases marked?     → design-tests-for-new-app → automate-ti
 Have cases, want them automated?    → automation-architecture (architecture + review) or write-playwright-tests (generate + self-heal)
 Same flow on several platforms, or steps that should look alike? → consistency-check (what differs, judged against a named source)
 Results someone else must trust?    → report-test-results (called by the testing skills; one page: verdict, every item, proof)
+Result ready for the ticket?        → write-ticket-comment (called by the testing skills; the one comment format)
 About to change a screen?           → annotate-screen (see it, its controls and its rough edges first)
 Writing a technical article?        → write-tech-article → review-tech-article
 Wondering what the repo is missing?  → find-repo-gaps (ranked gaps + feature ideas, no edits)
@@ -208,10 +210,10 @@ skill draws marks or keeps mark colours of its own (`check_plugin.py` fails if o
 |---|---|---|---|
 | A. screen-tour | "this part is X" | EXPLAIN (accent, amber rough edges) | annotate-screen |
 | B. explain-change | "this changed", no verdict | EXPLAIN, never red or green | explain-change-visually |
-| C. before-after | Before wrong, After right | VERDICT (red, green) | report-test-results |
-| D. bug | the bug, Expected, Why | VERDICT (red, blue proof, green reference) | write-bug-report, report-test-results |
+| C. before-after | Before wrong, After right | VERDICT (red, green) | report-test-results, write-ticket-comment |
+| D. bug | the bug, Expected, Why | VERDICT (red, blue proof, green reference) | write-bug-report, report-test-results, write-ticket-comment |
 
-test-a-ticket and verify-bug-fix reach the marks only through report-test-results and write-bug-report.
+test-a-ticket and verify-bug-fix reach the marks only through report-test-results, write-bug-report and write-ticket-comment.
 
 ### Test prompts
 
@@ -237,7 +239,8 @@ baseline invented UI options the code does not have. The skill takes about twice
 
 - `test-a-ticket`, `explore-app-without-spec`, `automation-architecture`, `write-playwright-tests`,
   `write-tech-article`, `review-tech-article`, `write-ugc-video-ad`, `annotate-screen`, `find-repo-gaps`,
-  `automate-ticket-in-batches`, `design-tests-for-new-app`, `consistency-check`, `report-test-results`, `verify-bug-fix` — Randy Maulana, MIT.
+  `automate-ticket-in-batches`, `design-tests-for-new-app`, `consistency-check`, `report-test-results`, `verify-bug-fix`,
+  `write-ticket-comment` — Randy Maulana, MIT.
 - `write-test-cases` — John Wayne, MIT, <https://github.com/JohnWayneeee/casely-qa-skill>. Vendored with
   its license intact; modifications listed in `skills/write-test-cases/NOTICE.md`.
 

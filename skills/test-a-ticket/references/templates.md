@@ -38,18 +38,6 @@ Dev ticket: <DEV-ID> (<who asked / why>). Related: <other ticket IDs + their sta
 - [ ] Other surfaces checked, bugs linked to this ticket
 ```
 
-### Results comment
-
-Five bullets at most, one line each. Leave out a bullet that has nothing to say. Everything else is on the results page.
-
-```markdown
-**QA <passed | failed | blocked> on <env>, <date>: <p>/<N> checks pass.**
-- **Checked:** <the screens and surfaces, in plain words>
-- **Bugs:** <ticket links with one-line titles> | none in this change
-- **Outside this change:** <one line> — <bug ticket link>
-- **Proof:** <results page link> | <attached PDF>
-```
-
 ### Bug repro card
 
 A developer must be able to reproduce from this card alone.

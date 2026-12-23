@@ -93,7 +93,7 @@ for rel in ("annotate-screen/scripts/build_tour.py", "explain-change-visually/sc
             "report-test-results/scripts/report_test_results.py"):
     if "import marks" not in open(os.path.join(sk, rel), encoding="utf-8").read():
         fails.append(f"{rel}: must take its mark colours from annotate-screen/scripts/marks.py")
-for n in ("write-bug-report", "report-test-results", "explain-change-visually"):
+for n in ("write-bug-report", "report-test-results", "explain-change-visually", "write-ticket-comment"):
     if "qa-agent-skills:annotate-screen" not in open(os.path.join(sk, n, "SKILL.md"), encoding="utf-8").read():
         fails.append(f"{n}: must name qa-agent-skills:annotate-screen as the source of its marks")
 for n in ("test-a-ticket", "verify-bug-fix"):  # they reach marks only through report-test-results and write-bug-report
@@ -101,6 +101,11 @@ for n in ("test-a-ticket", "verify-bug-fix"):  # they reach marks only through r
     for bad in ("compare_panels", "annotate_bug", "marks.py"):
         if bad in t:
             fails.append(f"{n}: names {bad}; go through report-test-results or write-bug-report")
+
+# ticket comments: write-ticket-comment is the one source of the comment format
+for n in ("test-a-ticket", "verify-bug-fix", "report-test-results", "design-tests-for-new-app", "automate-ticket-in-batches"):
+    if "qa-agent-skills:write-ticket-comment" not in open(os.path.join(sk, n, "SKILL.md"), encoding="utf-8").read():
+        fails.append(f"{n}: must post ticket comments through qa-agent-skills:write-ticket-comment")
 
 # versions
 pv = json.load(open(os.path.join(repo, ".claude-plugin/plugin.json")))["version"]

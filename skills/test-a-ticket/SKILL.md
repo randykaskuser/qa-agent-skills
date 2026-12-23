@@ -169,7 +169,7 @@ A developer must be able to reproduce from the card alone. Use the repro card in
    - a second-language copy (`--alt`) when the team reads another language.
 
    Take the old-build screenshots from the ticket comments while you read the ticket (Phase 1), and crop the same region of your own screenshots as you test. Put the setup steps from Phase 6 in its collapsed setup section. It is private and goes with the comment, so it needs no separate permission.
-3. **Post one results comment per ticket** (template in `references/templates.md`): at most five bullets: verdict and count, what was checked, bugs, anything outside this change, proof. Per-item results, test data and repro detail live on the results page and in the bug tickets. If a posted comment turns out to be wrong, **edit it** instead of adding a second one.
+3. **Post one results comment per ticket.** **REQUIRED SUB-SKILL:** use qa-agent-skills:write-ticket-comment (type: test result). It owns the format, the marked screenshots and the edit-or-new rule. Give it the verdict, one result per place with its URL, the results page link and the open question. Per-item results, test data and repro detail live on the results page and in the bug tickets.
 4. **Tick the checkboxes** that passed, one edit per item, anchored on each item's unique leading text (`- [ ] <text>`). Leave fails, blocked and partial items unticked and explain them in the comment. Tick "Done when" lines only if they are fully true.
 5. **Bug tickets:** list them as proposals (team, title, severity, one-line why) and ask. Create them only after approval, linked as related to both the QA and dev tickets. **REQUIRED SUB-SKILL:** write each one with qa-agent-skills:write-bug-report. The repro card is for comments and results pages. A backend bug goes to the backend team even when found through a frontend ticket.
 6. **Chat escalation:** only for critical or production-impacting findings. Draft the message (template in `references/templates.md`) and send it only after explicit approval, to the channel or person the user names.
@@ -195,5 +195,5 @@ Read these when the phase needs them, not all up front:
 - `references/adapters/test-management.md` — optional: pushing results to Qase / TestRail / Zephyr.
 - `references/standard-checks.md` — reusable check lists. Read in Phases 3–4 and Phase 7.
 - `references/browser-techniques.md` — driving the browser reliably, reading running code, using the helpers. Read before Phase 7.
-- `references/templates.md` — QA ticket, results comment, bug repro card, chat escalation draft. Read in Phase 4 and Phase 8.
+- `references/templates.md` — QA ticket, bug repro card, chat escalation draft. Read in Phase 4 and Phase 8.
 - `scripts/browser-helpers.js` — paste into the browser console: request log, forced failures, delays, test images, file injection, paste, og-tag check, toast watcher.
