@@ -110,15 +110,7 @@ An autonomous, iterative test-automation engine that takes an epic, ticket, or c
 - Arm auto-merge on pipeline pass, or squash-merge if authorized.
 
 ### Step 9: Scannable Linear Comment
-Post a progress comment to the Linear ticket following the team's strict formatting:
-- **Bold status header**: `### <Suite> -> <Section> Automated (<N> cases, MR !XX)`
-- **Bullet points with bold labels**:
-  - **Coverage**: Total cases (read-only vs write), list of IDs.
-  - **Features covered**: Specific controls and user journeys automated.
-  - **Verification**: Baseline check status, live pass rate, 0 leftovers confirmed.
-  - **MR**: Direct link to the MR.
-  - **Next**: Name of the next section in the ticket scope.
-- **No conversational filler** (no "I'm pleased to report", "Hope this helps").
+Post a progress comment on the ticket. **REQUIRED SUB-SKILL:** use qa-agent-skills:write-ticket-comment (type: automation progress). Give it the section, the case ids (read-only and write), the pass rate per environment, the leftover count, the merge request and the next section.
 
 ### Step 10: Progress Tracking & Loop Continuation
 - Record the completed section and the next target after every section, not once at the end of the ticket, in the place the `progress` setting names. Without that setting, follow the repo's AGENTS.md or CLAUDE.md; create no new progress file.
@@ -127,7 +119,7 @@ Post a progress comment to the Linear ticket following the team's strict formatt
 - If all sections in the ticket are complete:
   - Run full suite baseline.
   - Transition ticket status to `Done`.
-  - Post final summary comment to Linear.
+  - Post the final summary comment on the ticket through qa-agent-skills:write-ticket-comment.
 
 ---
 

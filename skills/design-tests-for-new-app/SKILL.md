@@ -33,7 +33,7 @@ Tickets in, five checkable outputs out: a today-vs-new comparison, a strategy an
 
 **Conflicts:** two tickets that disagree → one entry in the single conflict ticket ([references/conflict-ticket.md](references/conflict-ticket.md)), no case, no "on hold" case, not a ticket comment. Cases come after the ruling.
 
-**Publish:** comments per [references/comment-template.md](references/comment-template.md) (keep an existing house format). Coverage page: `python ${CLAUDE_PLUGIN_ROOT}/skills/design-tests-for-new-app/scripts/build_coverage.py --help` (rows: one per feature, any number of ticket teams), then the Artifact tool — republish to the stored URL.
+**Publish:** one comment per ticket. **REQUIRED SUB-SKILL:** use qa-agent-skills:write-ticket-comment (type: test cases). Case links use the QA Tools case URL from the settings block, when there is one. A held line names its conflict ticket, never the ruling you expect. Coverage page: `python ${CLAUDE_PLUGIN_ROOT}/skills/design-tests-for-new-app/scripts/build_coverage.py --help` (rows: one per feature, any number of ticket teams), then the Artifact tool — republish to the stored URL.
 
 **Stop at phase 7.** Mark cases and open the ticket. Never write Maestro, Playwright or other flows here. In the final reply, name the next step: qa-agent-skills:automate-ticket-in-batches on that automation ticket, when the user wants the cases automated.
 
