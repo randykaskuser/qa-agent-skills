@@ -153,6 +153,11 @@ with tempfile.TemporaryDirectory() as tmp:
                         os.path.join(tmp, "guide.html")], capture_output=True, text=True)
     if r.returncode or not os.path.exists(os.path.join(tmp, "guide.html")):
         fails.append(f"build_visual_guide example: {r.stdout[-300:]} {r.stderr[-300:]}")
+    # prepare-manager-qna: example builds, refusals
+    r = subprocess.run([sys.executable, os.path.join(sk, "prepare-manager-qna/scripts/test_build_manager_qna.py")],
+                       capture_output=True, text=True)
+    if r.returncode:
+        fails.append(f"test_build_manager_qna: {r.stderr[-400:]}")
     # annotate-screen: type D (bug) and type C (before-after) render
     try:
         from PIL import Image

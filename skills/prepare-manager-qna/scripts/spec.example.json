@@ -1,0 +1,62 @@
+{
+  "title": "SHOP-28: questions and answers",
+  "status": "Fixed on staging on 19 November 2026. Not on production yet.",
+  "tickets": [["SHOP-28", "https://tracker.example/SHOP-28"]],
+  "start": [
+    "Do the hand test one time. It takes about 5 minutes.",
+    "Read the answers aloud.",
+    "Learn \"Can we release it?\" first. It is the most probable question."
+  ],
+  "gaps": ["Dana: the date of the production release"],
+  "no_image": "Example without a screenshot. A real page shows one.",
+  "note_lang": "id",
+  "hand": {
+    "say": "I save an address with a postcode. I open it again, and I check that the postcode is still there.",
+    "note": "Mulai dengan akun pembeli biasa. Setelah itu ulangi dengan akun toko.",
+    "steps": [
+      "Open <a href=\"https://staging.shop.example/login\">staging</a> and sign in as the [QA] buyer. The password is in <code>.env</code>, name <code>QA_BUYER_PASSWORD</code>.",
+      "Open <a href=\"https://staging.shop.example/addresses/new\">New address</a>. Type postcode 10115 and save.",
+      "Open the address again. Compare the postcode with the table.",
+      "Do steps 1 to 3 again with the next account in the table."
+    ],
+    "warn": "Do not change the address of another buyer. Other testers use this shop too."
+  },
+  "correct": {
+    "columns": ["Account", "Correct result"],
+    "rows": [
+      ["Buyer", "Postcode 10115 is still there"],
+      ["Shop admin", "Postcode 10115 shows in the order"],
+      ["Guest", "No saved addresses. This is correct, not a bug"]
+    ]
+  },
+  "groups": [
+    {
+      "heading": "Results",
+      "questions": [
+        {"topic": "release", "q": "Can we release it?", "a": "Not yet. It works on staging. The fix is not on production, and I do not have a date. Dana can give the date.", "note": "Jangan bilang \"sudah beres\" saja. Sebut \"di staging\"."},
+        {"topic": "result", "q": "What is the result?", "a": "Four of five checks passed and none failed. One check was not run, because there is no iOS test build.", "note": "Sebut juga cek yang tidak dijalankan."},
+        {"topic": "correct", "q": "How do you know that the result is correct?", "a": "I compare the screen with the acceptance criteria in the ticket. I also check the saved value in the API.", "note": "Dua pembanding: tiket dan API."}
+      ]
+    },
+    {
+      "heading": "Data and method",
+      "questions": [
+        {"topic": "method", "q": "How did you test it?", "a": "I did it on the screen, as a buyer does. I saved, reopened and edited an address with three types of account.", "note": "Kalau diminta, tunjukkan langkah di atas."},
+        {"topic": "data", "q": "Where does the test data come from?", "a": "I made it on staging. The name starts with [QA]. I did not use the address of a real client.", "note": "[QA] artinya data buatan tester."},
+        {"topic": "environment", "q": "Which build and device did you use?", "a": "Staging build 2.4.1, in Chrome on a laptop. I did not test Safari.", "note": "Jangan bilang \"semua browser\"."}
+      ]
+    },
+    {
+      "heading": "Open items",
+      "questions": [
+        {"topic": "not_tested", "q": "What did you not test, and why?", "a": "The iOS app. There is no test build yet. I test it when the iOS team gives me one.", "note": "Ini belum dites, bukan gagal."},
+        {"topic": "automation", "q": "Is this test automated?", "a": "Not yet. I did it by hand. I can add it to the regression suite.", "note": "Regression suite: kumpulan tes yang jalan otomatis."},
+        {"topic": "owner", "q": "What is open, and who is the owner?", "a": "Two items. Dana: the production date. The iOS team: a test build.", "note": "Hafalkan nama dan satu tugas untuk tiap orang."}
+      ]
+    }
+  ],
+  "unknown": {
+    "say": "I did not check that yet. I will check it and reply today.",
+    "note": "Ini lebih aman daripada menebak."
+  }
+}
