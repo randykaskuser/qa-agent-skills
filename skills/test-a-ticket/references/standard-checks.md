@@ -38,6 +38,7 @@ Set the value through the API (the editor usually cannot produce these), then ch
 - Plain text that *looks like* a tag: `We have <a lot> of fun`.
 - Single vs double line breaks.
 - Very long content.
+- Content of other sizes: short and long text, 0, 1 and many items, low and high pictures. Check the space around the part each time, not only that the content fits.
 - Clearing a field that had a value: see rule 1 above.
 
 ## Image uploads

@@ -15,7 +15,7 @@ The one source of the comment format for every QA skill. A reader sees in ten se
 
 <What it was tested with, in one line: record or account name, environment and build.>
 
-- ✅ **[<App or site, page>](<page URL>): pass.** <What the screen shows, literal text.>
+- ✅ **[<App or site, page>](<page URL>): pass <for the condition it was seen in>.** <What the screen shows, literal text.>
 - ❌ **[<App or site, page>](<page URL>): fail.** <What the screen shows.> <Why, with a link to the proof.>
 - ⚠️ **[<App or site, page>](<page URL>): not tested.** <The reason.>
 
@@ -27,11 +27,12 @@ The one source of the comment format for every QA skill. A reader sees in ten se
 ```
 
 1. **One bullet per place with its own result.** Name the app and the page, so a new reader knows which one it is ("New app, Events page"). A list and its detail page with the same result share one bullet, with a link to each. A place with no URL keeps its name without a link.
-2. **Every link sits behind the words it proves.** The bullet's name links the page. "The change" links the merge request. "This line" links the code. "Design spec" links the spec.
-3. **The question goes to the person who can decide it**: the product owner for wanted behaviour, the developer for code. Use the tracker's own mention (table below), so the person gets a notification. Plain `@Name` text notifies nobody.
-4. **A line with nothing to say is left out:** no question, no `Question` line. Nothing pending, no `Next` line. No named record, or the first line already gives the build: no "tested with" line.
-5. **❌ says what differs from the ticket.** When the ticket and the design disagree, link both and ask. Do not call it a bug until someone decides.
-6. Sentences: one idea each, 25 words at most, active voice. Keep every "not checked", "may" and "not in production yet".
+2. **A pass names its condition when another one can give another result:** the content size, platform, browser, width, theme or role it was seen in, for example "pass for a two-line title" or "pass as owner". An important condition that nobody checked gets its own ⚠️ bullet.
+3. **Every link sits behind the words it proves.** The bullet's name links the page. "The change" links the merge request. "This line" links the code. "Design spec" links the spec.
+4. **The question goes to the person who can decide it**: the product owner for wanted behaviour, the developer for code. Use the tracker's own mention (table below), so the person gets a notification. Plain `@Name` text notifies nobody.
+5. **A line with nothing to say is left out:** no question, no `Question` line. Nothing pending, no `Next` line. No named record, or the first line already gives the build: no "tested with" line.
+6. **❌ says what differs from the ticket.** When the ticket and the design disagree, link both and ask. Do not call it a bug until someone decides.
+7. Sentences: one idea each, 25 words at most, active voice. Keep every "not checked", "may" and "not in production yet".
 
 Unit test counts, build hashes and per-check detail go on the results page or in the chat reply. When a results page exists, add `**Details:** [results page](<url>)` as the last line.
 
@@ -83,7 +84,7 @@ A ❌ the reader can see on screen gets a marked screenshot. So does a fixed bug
 
 ## Post
 
-1. Read the ticket's comments first. Someone may have answered already.
+1. Read the ticket's comments first. Someone may have answered already, or changed the expected result.
 2. **New or edit?**
    - New result (a new build, a new run, another section): a new comment. The earlier result stays as history.
    - Same result with a wrong fact, a clearer wording or a missing image: edit your comment.
