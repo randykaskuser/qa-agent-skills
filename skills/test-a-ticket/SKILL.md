@@ -63,6 +63,7 @@ Write down, in plain sentences:
 - **What changed.** The behaviours, the exact UI strings, the endpoints and payloads, the validation rules and limits.
 - **Contracts between repos.** For example: the admin writes HTML that the public app must render; an allow-list that must match in two repos; a field read from one endpoint and written to another.
 - **Risks from reading the code.** Edge cases the code handles, and ones it doesn't. Defaults like `value || undefined` that silently drop empty values. Race conditions. Error paths. What unit tests already cover, so manual effort goes elsewhere.
+- **What the design shows.** If the ticket has a design picture, open it and list every element on it: its position, order, icon and state, also when the ticket gives no number for it. Each element gets a check against the running screen. Measured sizes that match do not prove the picture. When the design and the ticket disagree, ask; do not call it a bug.
 - **What stays the same.** Every "other types are unchanged" or "X still works" in the ticket is a regression check: its main flow gets run, not looked at (rule 4 in `references/standard-checks.md`).
 - **What the change does not cover** but the ticket asks for — for example "render rich text on web **and in the apps**" when only web changed.
 
@@ -136,13 +137,15 @@ Work the checklist in order. For each item:
 1. **Act on the source through the real UI**, the way a user would: click, type, save with the page's own buttons. Use the API only to set up states the UI can't create, and say when you did.
 2. **Watch the requests.** Install `scripts/browser-helpers.js` and read `window.__qa.reqs`. The request body is the evidence that "saved" really saved the right thing.
 3. **Verify on the consumer surface** from the Phase 3 map, in a second tab. Reload twice if the first load shows old data — many apps render a persisted state first.
-4. **Record the result immediately:** **pass**, **fail**, **blocked** (reason), **partial** (what was and wasn't covered), or **not run**. Include the literal observed value: message text, status code, computed style, request body. "Works" is not a result. Also record the URL of the exact record on every surface you checked (admin page, public page): they become the report's links for checking by hand.
-5. **When something looks wrong, isolate it first:**
+4. **When the check is about layout, test it with three sizes of content:** small, normal and large (short and long text, 0, 1 and many rows, low and high pictures). A match with one size proves that size only.
+5. **Record the result immediately:** **pass**, **fail**, **blocked** (reason), **partial** (what was and wasn't covered), or **not run**. Include the literal observed value: message text, status code, computed style, request body. "Works" is not a result. Also record the URL of the exact record on every surface you checked (admin page, public page): they become the report's links for checking by hand.
+6. **When something looks wrong, isolate it first:**
    - Repeat with a **control** — an empty value, another record, or the same step on a record without the new feature.
    - Change **one variable at a time** until the trigger is known.
    - Decide whether it is **introduced by this change or pre-existing**: is the responsible code in the diff?
    - **Re-check your own last action.** Did the click land where you meant? Screenshot if unsure.
-6. **If a finding affects production or is urgent, tell the user now** — what, where, evidence, who should know — then continue. Don't hold it for the final report.
+7. **When a check fails, look for the same problem in every place that shares the part:** other platforms, browsers, screen widths, themes, roles and brands, also when that place has its own ticket. Record each place as fail, pass or not checked.
+8. **If a finding affects production or is urgent, tell the user now** — what, where, evidence, who should know — then continue. Don't hold it for the final report.
 
 Break long runs into tracked tasks and mark them as you go. Stop at what is genuinely untestable (native apps, third-party tools behind a login, a crawler user-agent) and mark it blocked with the exact command or step the user can run instead.
 
@@ -160,8 +163,9 @@ A developer must be able to reproduce from the card alone. Use the repro card in
 
 ## Phase 8: Report
 
-1. **Re-count before posting.** Count pass/fail/blocked per section against the actual checklist items. Totals that don't add up destroy trust in the rest.
-2. **Build the results page.** **REQUIRED SUB-SKILL:** use qa-agent-skills:report-test-results (run type: ticket test). The page must have that skill's ticket-test format, and its script refuses a spec without it:
+1. **Read the ticket and its new comments again.** If the expected result changed during the run, judge against the new one and say that it changed.
+2. **Re-count before posting.** Count pass/fail/blocked per section against the actual checklist items. Totals that don't add up destroy trust in the rest.
+3. **Build the results page.** **REQUIRED SUB-SKILL:** use qa-agent-skills:report-test-results (run type: ticket test). The page must have that skill's ticket-test format, and its script refuses a spec without it:
    - the ticket cards (`tickets`) first;
    - the ticket id as the tag on every change row (`kind_label`);
    - a Before/After block (`retest`) for the checks that passed, with tight crops: Before from the developer's old-build screenshots in the ticket comments, or in words;
@@ -169,11 +173,11 @@ A developer must be able to reproduce from the card alone. Use the repro card in
    - a second-language copy (`--alt`) when the team reads another language.
 
    Take the old-build screenshots from the ticket comments while you read the ticket (Phase 1), and crop the same region of your own screenshots as you test. Put the setup steps from Phase 6 in its collapsed setup section. It is private and goes with the comment, so it needs no separate permission.
-3. **Post one results comment per ticket.** **REQUIRED SUB-SKILL:** use qa-agent-skills:write-ticket-comment (type: test result). It owns the format, the marked screenshots and the edit-or-new rule. Give it the verdict, one result per place with its URL, the results page link and the open question. Per-item results, test data and repro detail live on the results page and in the bug tickets.
-4. **Tick the checkboxes** that passed, one edit per item, anchored on each item's unique leading text (`- [ ] <text>`). Leave fails, blocked and partial items unticked and explain them in the comment. Tick "Done when" lines only if they are fully true.
-5. **Bug tickets:** list them as proposals (team, title, severity, one-line why) and ask. Create them only after approval, linked as related to both the QA and dev tickets. **REQUIRED SUB-SKILL:** write each one with qa-agent-skills:write-bug-report. The repro card is for comments and results pages. A backend bug goes to the backend team even when found through a frontend ticket.
-6. **Chat escalation:** only for critical or production-impacting findings. Draft the message (template in `references/templates.md`) and send it only after explicit approval, to the channel or person the user names.
-7. **Final chat reply:** verdict first ("source part ready / blocked by X"), then the results page link, the top findings, what's blocked, and the test data created. Keep it short — the details live in the ticket. If the user wants lasting regression cases from this run, point them at `explore-app-without-spec`.
+4. **Post one results comment per ticket.** **REQUIRED SUB-SKILL:** use qa-agent-skills:write-ticket-comment (type: test result). It owns the format, the marked screenshots and the edit-or-new rule. Give it the verdict, one result per place with its URL, the results page link and the open question. Per-item results, test data and repro detail live on the results page and in the bug tickets.
+5. **Tick the checkboxes** that passed, one edit per item, anchored on each item's unique leading text (`- [ ] <text>`). Leave fails, blocked and partial items unticked and explain them in the comment. Tick "Done when" lines only if they are fully true.
+6. **Bug tickets:** list them as proposals (team, title, severity, one-line why) and ask. Create them only after approval, linked as related to both the QA and dev tickets. **REQUIRED SUB-SKILL:** write each one with qa-agent-skills:write-bug-report. The repro card is for comments and results pages. A backend bug goes to the backend team even when found through a frontend ticket.
+7. **Chat escalation:** only for critical or production-impacting findings. Draft the message (template in `references/templates.md`) and send it only after explicit approval, to the channel or person the user names.
+8. **Final chat reply:** verdict first ("source part ready / blocked by X"), then the results page link, the top findings, what's blocked, and the test data created. Keep it short — the details live in the ticket. If the user wants lasting regression cases from this run, point them at `explore-app-without-spec`.
 
 ## Phase 9: Clean up
 
